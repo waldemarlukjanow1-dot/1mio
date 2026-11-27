@@ -21,6 +21,7 @@ python3 render_video.py --preset mono_gear              # Referenz 2-Stil
 python3 render_video.py --preset rainbow_ring           # Referenz 3-Stil
 python3 render_video.py --preset crystal_duo            # eigener Look: Kristall-Stacheln, Cyan/Magenta
 python3 render_video.py --preset meow_sunset            # Gold/Koralle-Stacheln, Candy-Bälle, Meow bei jedem Bounce
+python3 render_video.py --preset aurora_pulse           # Aurora-Farben + Effekte (Schockwellen, Kometenschweif)
 python3 render_video.py --all                           # alle Presets
 python3 render_video.py --preset neon_trails --seed 12  # neue Story, gleiche DNA
 python3 render_video.py --preset mono_gear --preview    # schnell: 540x960/30fps, identische Story

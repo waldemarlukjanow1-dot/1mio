@@ -1,0 +1,25 @@
+{
+  "_reference": "Aurora look: mint->sky flowing ring, classic-length crystal spikes in violet/pink, neon ball palette. Effects: bounce shockwaves, corpse glow on hit, ring flash on death, comet tail instead of permanent trails. Mechanics unchanged.",
+  "arena": { "gaps": [[0, 26], [180, 26]] },
+  "style": {
+    "ring_mode": "duo", "duo_hues": [158, 205], "ring_sat": 0.7, "ring_val": 0.98,
+    "spike_mode": "alt", "spike_hues": [272, 328], "spike_sat": 0.72, "spike_val": 1.0,
+    "spike_style": "crystal",
+    "ball_mode": "glossy", "ball_glow": 0.6, "corpse_mode": "glossy",
+    "trails": false,
+    "fx_shockwave": true, "fx_corpse_flash": true, "fx_ring_flash": 0.55, "fx_comet_tail": 0.22,
+    "particles_death": 80
+  },
+  "colors": {
+    "ball_hues": [352, 22, 42, 66, 112, 186, 216, 256, 286, "white"],
+    "ball_sat": 1.0, "ball_val": 1.0
+  },
+  "audio": {
+    "melody": "ode_to_joy",
+    "bounce_sample": "assets/sounds/deep_meow.mp3",
+    "bounce_sample_mode": "pitched",
+    "note_on": ["bounce"],
+    "caption_sound_tag": "#meow"
+  },
+  "director": { "seed": 44 }
+}

@@ -26,6 +26,8 @@ LOOKS = {
     "mono_gear": "white gear ring",
     "rainbow_ring": "rainbow ring",
     "crystal_duo": "crystal spikes",
+    "meow_sunset": "golden spikes",
+    "aurora_pulse": "aurora colours",
 }
 
 HOOKS = [
@@ -46,7 +48,7 @@ HOOKS = [
 MIDDLES = [
     "Every bounce plays the next note of a song.",
     "Listen closely: the collisions are the music.",
-    "The {look} are new, the butterfly effect is the same.",
+    "New look ({look}), same butterfly effect.",
     "Count the grey balls: each one is a lost attempt.",
     "No editing, just physics.",
     "Ball #{balls} is the one to watch.",

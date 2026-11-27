@@ -248,6 +248,13 @@ Ton: eigenes Sample (`assets/sounds/deep_meow.mp3`) bei jedem Bounce, auf die
 Melodie-Noten gestimmt (Resampling, max. ±9 Halbtöne), wird beim nächsten Bounce
 ausgeblendet, damit schnelle Bounce-Ketten klar bleiben; Ausbruch = steigender Meow-Dreiklang.
 
+`presets/aurora_pulse.json`: Mint↔Himmelblau-Ring, Kristall-Stacheln Violett/Pink,
+Neon-Palette (S 1.0). Optionale Effekte (`style.fx_*`, rein optisch):
+* `fx_shockwave` – Ring in Ballfarbe wächst beim Bounce auf ~3.7 Ballradien (0.42 s, ease-out)
+* `fx_corpse_flash` – getroffene graue Kugel glüht 0.45 s in der Ballfarbe auf
+* `fx_ring_flash` – Ring/Stacheln blitzen beim Tod Richtung Weiß (Abklingzeit 0.12 s)
+* `fx_comet_tail` – leuchtender Schweif der letzten N Sekunden statt fester Spuren
+
 QA liest Palette, Längenfenster und Hook-Fenster aus dem Render-Report,
 eigene Paletten werden also korrekt geprüft.
 

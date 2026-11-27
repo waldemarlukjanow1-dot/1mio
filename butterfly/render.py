@@ -42,6 +42,11 @@ class Renderer:
         self.last_pt = None
         self.last_idx = -1
         self.ring_alive = True
+        # optional effects (style.fx_*), all purely visual
+        self.waves: list = []          # bounce shockwaves [x, y, age, color]
+        self.corpse_flash: dict = {}   # corpse index -> [age, color]
+        self.ring_flash = 0.0          # 0..1 white flash of the ring on a death
+        self.tail: list = []           # recent ball positions for the comet tail
         self.static_text = self._build_text_layer()
         # events bucketed per frame
         self.ev_by_frame: dict = {}
@@ -74,12 +79,12 @@ class Renderer:
             ha, hb = self.st["duo_hues"]
             k = 0.5 + 0.5 * math.sin(math.radians(ang * 2) - 2 * math.pi * t / self.col["hue_period"])
             base = ha + ((hb - ha + 180) % 360 - 180) * k
-        return hsv(base, self.st["ring_sat"], self.st["ring_val"])
+        return mix(hsv(base, self.st["ring_sat"], self.st["ring_val"]), WHITE, self.ring_flash)
 
     def spike_color(self, t, ang, k):
         if self.st["spike_mode"] == "alt":  # long / short spikes in two own colours, gentle shimmer
             h = self.st["spike_hues"][k % 2] + 10.0 * math.sin(2 * math.pi * t / self.col["hue_period"] + k * 0.6)
-            return hsv(h, self.st.get("spike_sat", 0.8), self.st.get("spike_val", 1.0))
+            return mix(hsv(h, self.st.get("spike_sat", 0.8), self.st.get("spike_val", 1.0)), WHITE, self.ring_flash)
         if self.st["spike_mode"] == "per_slot":
             base = self.st.get("ring_hue0", 278.0) + self.hue_t(t) + 120.0 - k * 30.0
             return hsv(base, self.st["ring_sat"], self.st["ring_val"])
@@ -308,6 +313,65 @@ class Renderer:
             ctx.fill()
 
     # ---------- main -----------------------------------------------------
+    # ---------- effects -----------------------------------------------
+    def fx_events(self, kind, idx, ex, ey):
+        st = self.st
+        col = self.ball_color(idx)
+        if kind == "bounce":
+            if st.get("fx_shockwave"):
+                self.waves.append([ex, ey, 0.0, col])
+            if st.get("fx_corpse_flash") and self.corpses:
+                d = [math.hypot(ex - cx, ey - cy) for cx, cy in self.corpses]
+                j = min(range(len(d)), key=d.__getitem__)
+                if d[j] < 2.3 * self.rb:
+                    self.corpse_flash[j] = [0.0, col]
+        elif kind == "death" and st.get("fx_ring_flash"):
+            self.ring_flash = float(st["fx_ring_flash"])
+
+    def fx_step(self, dt):
+        for w in self.waves:
+            w[2] += dt
+        self.waves = [w for w in self.waves if w[2] < 0.42]
+        for k in list(self.corpse_flash):
+            self.corpse_flash[k][0] += dt
+            if self.corpse_flash[k][0] > 0.45:
+                del self.corpse_flash[k]
+        self.ring_flash *= math.exp(-dt / 0.12)
+
+    def draw_waves(self, ctx):
+        r0 = self.rb * self.R
+        for x, y, age, col in self.waves:
+            k = age / 0.42
+            e = 1 - (1 - k) ** 3  # ease-out: fast start, soft stop
+            px, py = self.P(x, y)
+            ctx.set_line_width(max(1.0, r0 * 0.35 * (1 - k)))
+            ctx.set_source_rgba(*mix(col, WHITE, 0.35), 0.85 * (1 - k))
+            ctx.arc(px, py, r0 * (1.1 + 2.6 * e), 0, 2 * math.pi)
+            ctx.stroke()
+
+    def draw_corpse_flashes(self, ctx):
+        r = self.rb * self.R
+        for j, (age, col) in self.corpse_flash.items():
+            k = 1 - age / 0.45
+            px, py = self.P(*self.corpses[j])
+            g = cairo.RadialGradient(px, py, r * 0.2, px, py, r * 2.0)
+            g.add_color_stop_rgba(0, *mix(col, WHITE, 0.3), 0.9 * k)
+            g.add_color_stop_rgba(0.5, *col, 0.45 * k)
+            g.add_color_stop_rgba(1, *col, 0)
+            ctx.set_source(g)
+            ctx.arc(px, py, r * 2.0, 0, 2 * math.pi)
+            ctx.fill()
+
+    def draw_tail(self, ctx, color):
+        n = len(self.tail)
+        r = self.rb * self.R
+        for i, (x, y) in enumerate(self.tail[:-1]):
+            k = (i + 1) / n
+            px, py = self.P(x, y)
+            ctx.set_source_rgba(*mix(color, WHITE, 0.15), 0.55 * k * k)
+            ctx.arc(px, py, r * (0.25 + 0.65 * k), 0, 2 * math.pi)
+            ctx.fill()
+
     def render_frame(self, i: int) -> bytes:
         t = (i + 1) / self.fps
         fr = self.sim.frames[i]
@@ -319,8 +383,19 @@ class Renderer:
             elif kind == "escape":
                 self.ring_alive = False
                 self.shatter(t)
+            self.fx_events(kind, idx, ex, ey)
         self.extend_trail(t, fr["path"])
         self.step_particles(1.0 / self.fps)
+        self.fx_step(1.0 / self.fps)
+        tail_len = int(self.st.get("fx_comet_tail", 0) * self.fps)
+        if tail_len:
+            if fr["ball"] is None or (self.tail and fr["idx"] != self.tail_idx):
+                self.tail = []
+            if fr["ball"] is not None:
+                self.tail_idx = fr["idx"]
+                # sub-step points give a smooth tail even at high speed
+                self.tail += [(x, y) for bi, x, y in fr["path"][::2] if bi == fr["idx"]]
+                self.tail = self.tail[-tail_len * max(1, len(fr["path"]) // 2):]
 
         ctx = self.ctx
         ctx.set_source_rgb(*[c / 255 for c in self.col["background"]])
@@ -333,9 +408,13 @@ class Renderer:
             ctx.paint()
         for x, y in self.corpses:
             self.draw_corpse(ctx, x, y)
+        self.draw_corpse_flashes(ctx)
         if self.ring_alive:
             self.draw_ring(ctx, t)
         self.draw_particles(ctx)
+        self.draw_waves(ctx)
+        if fr["ball"] is not None and len(self.tail) > 1:
+            self.draw_tail(ctx, self.ball_color(fr["idx"]))
         if fr["ball"] is not None:
             glossy = self.st["ball_mode"] == "glossy"
             self.draw_ball(ctx, *fr["ball"], self.ball_color(fr["idx"]), glossy=glossy,
