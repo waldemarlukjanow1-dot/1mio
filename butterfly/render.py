@@ -70,6 +70,10 @@ class Renderer:
         base = self.st.get("ring_hue0", 278.0) + self.hue_t(t)
         if m == "rainbow":
             base -= ang
+        elif m == "duo":  # two-colour gradient that flows around the ring (hue_period per cycle)
+            ha, hb = self.st["duo_hues"]
+            k = 0.5 + 0.5 * math.sin(math.radians(ang * 2) - 2 * math.pi * t / self.col["hue_period"])
+            base = ha + ((hb - ha + 180) % 360 - 180) * k
         return hsv(base, self.st["ring_sat"], self.st["ring_val"])
 
     def spike_color(self, t, ang, k):
@@ -110,7 +114,7 @@ class Renderer:
     def draw_ring(self, ctx, t):
         a, R = self.arena, self.R
         cx, cy = self.cx, self.cy
-        rainbow = self.st["ring_mode"] == "rainbow"
+        rainbow = self.st["ring_mode"] in ("rainbow", "duo")
         for s, e in a.solid_arcs():
             if rainbow:
                 step = 3.0
@@ -131,14 +135,37 @@ class Renderer:
                 ctx.close_path()
                 ctx.set_source_rgb(*self.ring_color(t))
                 ctx.fill()
+        crystal = self.st.get("spike_style") == "crystal"
         for ang, p0, p1, p2, k in a.spikes:
-            ctx.new_path()
-            ctx.move_to(*self.P(*p0))
-            ctx.line_to(*self.P(*p1))
-            ctx.line_to(*self.P(*p2))
-            ctx.close_path()
-            ctx.set_source_rgb(*self.spike_color(t, ang, k))
-            ctx.fill()
+            col = self.spike_color(t, ang, k)
+            A, T, B = self.P(*p0), self.P(*p1), self.P(*p2)
+            if crystal:
+                # faceted two-tone spike: lit left facet, shaded right facet, bright ridge
+                M = ((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)
+                for (q0, q1), shade in (((A, M), mix(col, WHITE, 0.35)), ((M, B), mix(col, (0, 0, 0), 0.35))):
+                    ctx.new_path()
+                    ctx.move_to(*q0)
+                    ctx.line_to(*T)
+                    ctx.line_to(*q1)
+                    ctx.close_path()
+                    ctx.set_source_rgb(*shade)
+                    ctx.fill_preserve()
+                    ctx.set_line_width(0.8)
+                    ctx.stroke()  # hides the hairline seam between the facets
+                ctx.new_path()
+                ctx.move_to(*M)
+                ctx.line_to(*T)
+                ctx.set_line_width(max(1.0, self.R * 0.004))
+                ctx.set_source_rgba(*mix(col, WHITE, 0.75), 0.9)
+                ctx.stroke()
+            else:
+                ctx.new_path()
+                ctx.move_to(*A)
+                ctx.line_to(*T)
+                ctx.line_to(*B)
+                ctx.close_path()
+                ctx.set_source_rgb(*col)
+                ctx.fill()
 
     def draw_ball(self, ctx, x, y, color, glossy=True, glow=0.0):
         px, py = self.P(x, y)

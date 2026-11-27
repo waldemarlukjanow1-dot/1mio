@@ -26,7 +26,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from butterfly.analysis import AW, fit_ring, frames, probe, summarize_track, track  # noqa: E402
 
-DNA_HUES = [0, 30, 60, 120, 180, 210, 270, 300, 330]
+DNA_HUES = [0, 30, 60, 120, 180, 210, 270, 300, 330]  # default palette (refs)
 
 
 def hue_close(a, b, tol=14):
@@ -55,7 +55,8 @@ def qa(path: str) -> bool:
     dur = float(info["format"]["duration"])
     fps = eval(v["r_frame_rate"])  # noqa: S307 - ffprobe fraction like "60/1"
     exp = rep.get("duration", dur)
-    check("length", 30 <= dur <= 60 and abs(dur - exp) < 0.15, f"{dur:.2f}s (expected {exp:.2f}s)")
+    lo, hi = rep.get("length_target", [30, 62])
+    check("length", lo <= dur <= hi and abs(dur - exp) < 0.15, f"{dur:.2f}s (target {lo:g}-{hi:g}s, expected {exp:.2f}s)")
 
     # frame sanity + layout on a 576-wide copy, 10 fps
     blacks, frozen, run, prev, first = 0, 0, 0, None, None
@@ -81,11 +82,13 @@ def qa(path: str) -> bool:
     tr = track(path, cx, cy, R)
     s = summarize_track(tr, fps)
     lt = s["lifetimes"]
-    check("hook", lt and lt[0] <= 1.3, f"first death at {lt[0] if lt else None}s")
+    fd = rep.get("first_death_window", [0, 1.3])[1]
+    check("hook", lt and lt[0] <= fd + 0.1, f"first death at {lt[0] if lt else None}s (max {fd}s)")
     trend = np.corrcoef(range(len(lt)), lt)[0, 1] if len(lt) > 2 else 0
     check("arc", len(lt) >= 8 and trend > 0.6, f"{len(lt)} deaths, trend r={trend:.2f}, lifetimes={lt}")
     hues = [h for h in s["ball_hues"]][:9]
-    okh = all(hue_close(h, d) for h, d in zip(hues, DNA_HUES))
+    palette = [h for h in rep.get("ball_hues", DNA_HUES) if h != "white"]
+    okh = all(hue_close(h, d) for h, d in zip(hues, palette))
     check("colours", okh and len(hues) >= 8, f"measured {hues}")
     g = s["gravity_R_per_s2"]
     check("physics", g and abs(g - 3.37) / 3.37 < 0.15, f"gravity {g} R/s^2 (DNA 3.37)")

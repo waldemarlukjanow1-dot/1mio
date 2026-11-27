@@ -27,12 +27,18 @@ class Core(unittest.TestCase):
                          simulate(prev, a, SPAWN, record=False).deaths)
 
     def test_dna_arc(self):
-        cfg = load_config("neon_trails")
-        r = simulate(cfg, build_arena(cfg["arena"]), SPAWN, record=False)
+        cfg = load_config("crystal_duo")                 # spawn chosen by the director, seed 21
+        r = simulate(cfg, build_arena(cfg["arena"]), (0.3714, -0.3583), record=False)
         lt = r.lifetimes
-        self.assertLess(lt[0], 1.3)                      # hook inside the first second
-        self.assertGreaterEqual(len(r.deaths), 8)        # full colour cycle (almost)
-        self.assertTrue(36 <= r.escape_time <= 50)       # finale at ~40-47 s
+        self.assertLess(lt[0], 2.0)                      # calm but early first event
+        self.assertGreaterEqual(len(r.deaths), 9)        # full colour cycle
+        self.assertTrue(50.5 <= r.escape_time <= 60)     # video length 52-62 s
+
+    def test_alternating_spikes(self):
+        a = build_arena(load_config("crystal_duo")["arena"])
+        tips = {round((p1[0] ** 2 + p1[1] ** 2) ** 0.5, 3) for _, _, p1, _, _ in a.spikes}
+        self.assertEqual(tips, {0.835, 0.885})
+        self.assertAlmostEqual(a.spike_tip, 0.835)       # kill radius uses the longest spike
 
     def test_trail_never_bridges_death_to_spawn(self):
         cfg = load_config("neon_trails")

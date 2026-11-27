@@ -19,6 +19,7 @@ pip install scipy                   # nur für tools/qa.py und tools/analyze_ref
 python3 render_video.py --preset neon_trails            # Referenz 1-Stil
 python3 render_video.py --preset mono_gear              # Referenz 2-Stil
 python3 render_video.py --preset rainbow_ring           # Referenz 3-Stil
+python3 render_video.py --preset crystal_duo            # eigener Look: Kristall-Stacheln, Cyan/Magenta
 python3 render_video.py --all                           # alle Presets
 python3 render_video.py --preset neon_trails --seed 12  # neue Story, gleiche DNA
 python3 render_video.py --preset mono_gear --preview    # schnell: 540x960/30fps, identische Story
@@ -55,6 +56,6 @@ tools/analyze_reference.py  Reverse-Engineering neuer Referenzen
 ## Neues Preset
 Kopiere ein Preset, ändere nur, was abweichen soll (z. B. `arena.gaps`,
 `style.ring_mode`, `colors.ball_hues`). Der Director sorgt automatisch dafür,
-dass Hook (<1.3 s), Eskalation und Ausbruch (36–50 s) eingehalten werden –
+dass ruhiger Start (1. Tod < 2 s), Eskalation und Ausbruch (50.5–60 s → Video 52–62 s) eingehalten werden –
 meldet er `WARNING`, erfüllt kein Spawnpunkt die Kriterien (dann Seed oder
 Geometrie ändern).

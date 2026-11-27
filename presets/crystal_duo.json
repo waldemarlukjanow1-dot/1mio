@@ -1,0 +1,20 @@
+{
+  "_reference": "New look on the shared DNA: faceted crystal spikes alternating long/short, cyan->magenta flowing ring, new ball palette. Mechanics unchanged.",
+  "arena": {
+    "gaps": [[0, 26], [180, 26]],
+    "spike_tip": 0.835,
+    "spike_tip_alt": 0.885,
+    "spike_base_frac": 0.78
+  },
+  "style": {
+    "ring_mode": "duo", "duo_hues": [188, 318], "ring_sat": 0.78, "ring_val": 1.0,
+    "spike_mode": "same", "spike_style": "crystal",
+    "ball_mode": "glossy", "ball_glow": 0.5, "corpse_mode": "glossy",
+    "trails": true, "trail_sat": 0.34
+  },
+  "colors": {
+    "ball_hues": [345, 18, 45, 85, 155, 195, 228, 262, 292, "white"],
+    "ball_sat": 0.88, "ball_val": 0.97
+  },
+  "director": { "seed": 21 }
+}

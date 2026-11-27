@@ -25,7 +25,7 @@ DEFAULTS: dict = {
         "ring_diameter_frac": 0.885,  # outer ring diameter / frame width (measured 0.884 .. 0.899)
         "center_y_frac": 0.5,         # ring centre exactly at frame centre (measured 511/1024)
         "tail_after_escape": 1.6,     # seconds shown after the escape (ref: 0.9 .. 1.4 s)
-        "max_duration": 58.0,
+        "max_duration": 68.0,
         "crf": 17,
         "preset": "medium",
     },
@@ -35,7 +35,7 @@ DEFAULTS: dict = {
         "restitution": 1.0,          # ball <-> corpse; refs conserve energy (+ tiny gain)
         "max_speed": 3.6,            # R/s     (measured peak 3.0 .. 3.4)
         "first_ball_offset": 0.5,    # x-offset of ball #1 in ball radii (the butterfly seed)
-        "start_hold": 0.10,          # s, ball #1 hangs still before release (ref v1/v2: 3 frames)
+        "start_hold": 0.50,          # s, ball #1 hangs still before release (refs: 0.1 s; calmer start wanted)
         "respawn_delay": 0.0,        # s, next ball appears in the same frame as the death
     },
     "arena": {
@@ -45,6 +45,7 @@ DEFAULTS: dict = {
         "slots": 36,                 # one spike every 10 degrees (measured)
         "slot_phase": 0.0,           # rotate the spike grid (degrees)
         "spike_base_frac": 0.82,     # spike base width / slot width
+        "spike_tip_alt": None,       # tip radius for every odd slot (None = all equal)
         "gaps": [[0, 26], [180, 26]],  # [centre_deg, width_deg]
     },
     "director": {
@@ -52,11 +53,14 @@ DEFAULTS: dict = {
         "candidates": 1500,
         "spawn_x": [-0.5, 0.5],
         "spawn_y": [-0.5, -0.25],
-        "first_death": [0.45, 1.3],   # hook: first death inside the 1st second (refs: 0.67 .. 0.90 s)
-        "escape_time": [36.0, 50.0],  # refs: escape at ~41 s and ~46.8 s
-        "target_escape": 43.0,
-        "min_deaths": 8,              # refs: 8 .. 10 deaths before the escape
-        "max_lifetime": 10.5,         # no ball may bore the viewer longer than this
+        "first_death": [0.45, 2.0],   # refs: 0.67 .. 0.90 s; a calmer start (hold) is allowed
+        "escape_time": [50.5, 60.0],  # video length target 52 .. 62 s (refs were ~42 .. 48 s)
+        "target_escape": 55.5,
+        "length": [52.0, 62.0],
+        # lifetime ramp (s) the director aims for: refs' shape, stretched for ~55 s and a calmer start
+        "ramp": [1.2, 1.8, 2.8, 3.8, 4.7, 5.5, 6.2, 6.8, 7.3, 7.7, 8.0, 8.2],
+        "min_deaths": 9,              # refs: 8 .. 10 deaths before the escape (longer video -> 9+)
+        "max_lifetime": 11.5,         # no ball may bore the viewer longer than this
         "min_bounces": 25,
     },
     "colors": {

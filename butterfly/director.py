@@ -58,7 +58,8 @@ def evaluate(cfg: dict, res) -> tuple[float, list[str]]:
     score = 0.0
     if res.escape_time:
         score -= abs(res.escape_time - d["target_escape"]) * 0.6
-    ramp_err = sum(abs(a - b) for a, b in zip(lt, REF_RAMP)) / max(1, min(len(lt), len(REF_RAMP)))
+    ramp = d.get("ramp", REF_RAMP)
+    ramp_err = sum(abs(a - b) for a, b in zip(lt, ramp)) / max(1, min(len(lt), len(ramp)))
     score -= ramp_err * 2.0
     score += _spearman(lt) * 6.0
     score += min(len(res.deaths), 10) * 0.8      # completing the colour cycle is a payoff

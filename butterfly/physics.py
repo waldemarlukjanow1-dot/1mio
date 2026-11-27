@@ -53,7 +53,8 @@ def build_arena(a: dict) -> Arena:
     slots = int(a["slots"])
     slot_deg = 360.0 / slots
     gaps = [(float(c), float(w)) for c, w in a.get("gaps", [])]
-    arena = Arena(a["band_inner"], a["band_outer"], a["spike_tip"], gaps, [], slot_deg)
+    alt = a.get("spike_tip_alt")
+    arena = Arena(a["band_inner"], a["band_outer"], min(a["spike_tip"], alt or 9.0), gaps, [], slot_deg)
     half = slot_deg * a["spike_base_frac"] / 2.0
     for k in range(slots):
         ang = k * slot_deg + a.get("slot_phase", 0.0)
@@ -62,7 +63,8 @@ def build_arena(a: dict) -> Arena:
             continue
         r0 = a["band_inner"] + 0.004  # base tucked slightly into the band (no hairline seam)
         p0 = (r0 * math.cos(math.radians(ang - half)), r0 * math.sin(math.radians(ang - half)))
-        p1 = (a["spike_tip"] * math.cos(math.radians(ang)), a["spike_tip"] * math.sin(math.radians(ang)))
+        tip = alt if (alt and k % 2) else a["spike_tip"]
+        p1 = (tip * math.cos(math.radians(ang)), tip * math.sin(math.radians(ang)))
         p2 = (r0 * math.cos(math.radians(ang + half)), r0 * math.sin(math.radians(ang + half)))
         arena.spikes.append((ang % 360.0, p0, p1, p2, k))
     return arena

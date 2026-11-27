@@ -73,6 +73,9 @@ def run(cfg: dict, out_path: str | Path, verbose: bool = True, max_frames: int |
         "output": str(out_path), "frames": n, "fps": fps, "duration": round(duration, 3),
         "width": r.W, "height": r.H, "preset": cfg.get("_preset_name"),
         "ring_diameter_frac": cfg["video"]["ring_diameter_frac"],
+        "length_target": cfg["director"].get("length", [30, 60]),
+        "first_death_window": cfg["director"]["first_death"],
+        "ball_hues": cfg["colors"]["ball_hues"],
         "render_seconds": round(time.time() - t0, 1),
     })
     out_path.with_suffix(".json").write_text(json.dumps(report, indent=2))

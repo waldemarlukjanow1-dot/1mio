@@ -175,13 +175,14 @@ Ergebnis von `tools/analyze_reference.py` auf den Originalen:
 ### Timing / Dramaturgie (Director-Kriterien)
 | Kriterium | Ziel |
 |---|---|
-| 1. Tod | 0.45–1.3 s (Referenz 0.67–0.90 s) |
-| Lebensdauern | monoton steigend, Rampe ≈ 0.8, 1.1, 2.6, 3.6, 4.9, 6.3, 6.6, 7.0 … |
-| Tode vor Ausbruch | ≥ 8 |
-| Längste Lebensdauer | ≤ 10.5 s (sonst Langeweile) |
-| Ausbruch | 36–50 s, Ziel 43 s |
+| Start | Ball #1 hängt 0.5 s still (ruhigerer Einstieg, Wunsch 2026-11; Referenz 0.1 s) |
+| 1. Tod | 0.45–2.0 s (Referenz 0.67–0.90 s) |
+| Lebensdauern | monoton steigend, Rampe ≈ 1.2, 1.8, 2.8, 3.8, 4.7, 5.5, 6.2, 6.8, 7.3, 7.7 … (Referenzform, auf ~55 s gestreckt) |
+| Tode vor Ausbruch | ≥ 9 |
+| Längste Lebensdauer | ≤ 11.5 s (sonst Langeweile) |
+| Ausbruch | 50.5–60 s, Ziel 55.5 s |
 | Nachlauf | 1.6 s nach dem Ausbruch, dann hartes Ende |
-| Videolänge | ≈ 44–47 s |
+| Videolänge | **52–62 s** (Vorgabe; Referenzen waren 42–48 s) |
 
 ### Verboten / vermeiden
 * Kamerafahrten, Zooms, Schnitte, Hintergründe, Verläufe, Vignetten.
@@ -223,10 +224,27 @@ Ergebnis der Renders mit Seed 7 (gemessen von `tools/qa.py` im fertigen MP4):
 ![neon_trails](img/neon_trails.png)
 ![mono_gear](img/mono_gear.png)
 ![rainbow_ring](img/rainbow_ring.png)
+![crystal_duo](img/crystal_duo.png)
 
 ---
 
-## 5. Neue Referenzen einarbeiten (Lernschleife)
+## 5. Eigene Looks (nur Optik ändern)
+
+Neue Looks verändern **nur** Farben/Formen, nie die Mechanik-DNA (Spawnlogik,
+Physik, Farbreihe als Fortschritt, Dramaturgie). Beispiel `presets/crystal_duo.json`:
+
+* **Stacheln „crystal“**: abwechselnd lang (0.835 R) / kurz (0.885 R), facettiert –
+  linke Facette aufgehellt, rechte abgedunkelt, heller Grat. Kollision nutzt exakt
+  dieselben Dreiecke (`arena.spike_tip_alt`), Optik und Physik stimmen überein.
+* **Ring „duo“**: Cyan (188) ↔ Magenta (318) Verlauf, der mit dem 3-s-Zyklus um den
+  Ring fließt (`style.ring_mode = "duo"`, `style.duo_hues`).
+* **Neue Ballpalette** in Regenbogen-Reihenfolge (bleibt als Fortschrittsanzeige
+  lesbar): 345, 18, 45, 85, 155, 195, 228, 262, 292, weiß.
+
+QA liest Palette, Längenfenster und Hook-Fenster aus dem Render-Report,
+eigene Paletten werden also korrekt geprüft.
+
+## 6. Neue Referenzen einarbeiten (Lernschleife)
 
 1. `python3 tools/analyze_reference.py neue_ref.mov --sheet`
 2. Werte mit Tabelle in Abschnitt 0 vergleichen. Weicht etwas *systematisch* ab
