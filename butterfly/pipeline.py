@@ -1,0 +1,81 @@
+"""simulate -> direct -> render -> soundtrack -> encode (atomic) -> report."""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+from .audio import build_soundtrack
+from .director import direct
+from .render import Renderer
+
+
+def _ffmpeg_cmd(cfg, w, h, fps, audio, out):
+    v = cfg["video"]
+    cmd = ["ffmpeg", "-v", "error", "-y",
+           "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-"]
+    if audio:
+        cmd += ["-i", audio]
+    cmd += ["-c:v", "libx264", "-preset", v["preset"], "-crf", str(v["crf"]),
+            "-pix_fmt", "yuv420p", "-profile:v", "high", "-color_primaries", "bt709",
+            "-color_trc", "bt709", "-colorspace", "bt709", "-movflags", "+faststart"]
+    if audio:
+        cmd += ["-c:a", "aac", "-b:a", "192k", "-shortest"]
+    cmd += [out]
+    return cmd
+
+
+def run(cfg: dict, out_path: str | Path, verbose: bool = True, max_frames: int | None = None) -> dict:
+    if shutil.which("ffmpeg") is None:
+        raise RuntimeError("ffmpeg not found on PATH")
+    out_path = Path(out_path)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    if verbose:
+        print(f"[direct] searching spawn points (seed={cfg['director']['seed']}) ...")
+    sim, arena, report = direct(cfg, verbose=verbose)
+    if report["warnings"]:
+        print(f"[direct] WARNING best candidate violates: {report['warnings']}")
+    n = len(sim.frames) if max_frames is None else min(max_frames, len(sim.frames))
+    fps = int(cfg["video"]["fps"])
+    duration = n / fps
+    if verbose:
+        print(f"[direct] spawn={report['spawn']} escape={report['escape_time'] and round(report['escape_time'], 2)}s "
+              f"deaths={len(report['deaths'])} bounces={report['bounces']} frames={n} ({duration:.2f}s)")
+
+    with tempfile.TemporaryDirectory(dir=out_path.parent) as tmp:
+        audio = None
+        if cfg["audio"]["enabled"]:
+            audio = os.path.join(tmp, "audio.wav")
+            report["audio"] = build_soundtrack(cfg, sim, duration, audio)
+        tmp_video = os.path.join(tmp, "video" + out_path.suffix)
+        r = Renderer(cfg, arena, sim)
+        proc = subprocess.Popen(_ffmpeg_cmd(cfg, r.W, r.H, fps, audio, tmp_video),
+                                stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+        try:
+            for i in range(n):
+                proc.stdin.write(r.render_frame(i))
+                if verbose and (i % (fps * 5) == 0 or i == n - 1):
+                    print(f"[render] frame {i + 1}/{n}  {time.time() - t0:6.1f}s", flush=True)
+            proc.stdin.close()
+        except BrokenPipeError:
+            pass
+        err = proc.stderr.read().decode(errors="replace")
+        code = proc.wait()
+        if code != 0:
+            raise RuntimeError(f"ffmpeg failed ({code}): {err}")
+        os.replace(tmp_video, out_path)  # atomic: never leave a half-written video
+    report.update({
+        "output": str(out_path), "frames": n, "fps": fps, "duration": round(duration, 3),
+        "width": r.W, "height": r.H, "preset": cfg.get("_preset_name"),
+        "ring_diameter_frac": cfg["video"]["ring_diameter_frac"],
+        "render_seconds": round(time.time() - t0, 1),
+    })
+    out_path.with_suffix(".json").write_text(json.dumps(report, indent=2))
+    if verbose:
+        print(f"[done] {out_path} in {report['render_seconds']}s")
+    return report

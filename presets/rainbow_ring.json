@@ -1,0 +1,12 @@
+{
+  "_reference": "Reference video 3: rotating rainbow ring, per-spike colours, 1 gap lower-left, flat balls, no trails",
+  "physics": { "ball_radius": 0.056 },
+  "arena": { "gaps": [[130, 28]], "band_inner": 0.968 },
+  "style": {
+    "ring_mode": "rainbow", "ring_hue0": 40, "spike_mode": "per_slot", "ring_sat": 0.58,
+    "ball_mode": "flat", "ball_glow": 0.0, "corpse_mode": "flat", "trails": false,
+    "particles_shatter": 1100
+  },
+  "colors": { "ball_sat": 0.97, "ball_val": 0.95 },
+  "director": { "seed": 7 }
+}

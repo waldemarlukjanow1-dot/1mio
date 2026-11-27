@@ -1,0 +1,9 @@
+{
+  "_reference": "Reference video 1: hue-cycling ring, 2 side gaps, glossy balls, persistent pastel trails",
+  "arena": { "gaps": [[0, 26], [180, 26]] },
+  "style": {
+    "ring_mode": "cycle", "ring_hue0": 278, "spike_mode": "same",
+    "ball_mode": "glossy", "ball_glow": 0.45, "corpse_mode": "glossy", "trails": true
+  },
+  "director": { "seed": 7 }
+}

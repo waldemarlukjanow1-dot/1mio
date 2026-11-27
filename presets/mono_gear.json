@@ -1,0 +1,10 @@
+{
+  "_reference": "Reference video 2: pure white ring split by 4 gaps, glossy glowing balls, thicker trails",
+  "arena": { "gaps": [[75, 18], [165, 18], [255, 18], [345, 18]] },
+  "style": {
+    "ring_mode": "white", "spike_mode": "same",
+    "ball_mode": "glossy", "ball_glow": 0.6, "corpse_mode": "glossy",
+    "trails": true, "trail_width": 0.014, "trail_sat": 0.42
+  },
+  "director": { "seed": 7 }
+}
