@@ -79,7 +79,7 @@ def _load():
         return []
 
 
-def make_caption(report: dict, melody: str, video_name: str) -> dict:
+def make_caption(report: dict, melody: str, video_name: str, sound_tag: str | None = None) -> dict:
     hist = _load()
     used_text = {h["description"] for h in hist}
     used_tags = {tuple(sorted(h["hashtags"])) for h in hist}
@@ -98,6 +98,8 @@ def make_caption(report: dict, melody: str, video_name: str) -> dict:
         text = " ".join(s.format(**facts) for s in (hook, rng.choice(MIDDLES), rng.choice(CTAS)))
         tags = rng.sample(CORE_TAGS, 2) + rng.sample(EXTRA_TAGS, 2)
         tags.append(MELODY_TAGS.get(melody, rng.choice(EXTRA_TAGS)))
+        if sound_tag:  # the bounce sound is part of the hook -> always tag it
+            tags[rng.randrange(2, 4)] = sound_tag
         if len(set(tags)) != 5:
             continue
         if text not in used_text and tuple(sorted(tags)) not in used_tags:

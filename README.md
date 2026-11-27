@@ -20,10 +20,14 @@ python3 render_video.py --preset neon_trails            # Referenz 1-Stil
 python3 render_video.py --preset mono_gear              # Referenz 2-Stil
 python3 render_video.py --preset rainbow_ring           # Referenz 3-Stil
 python3 render_video.py --preset crystal_duo            # eigener Look: Kristall-Stacheln, Cyan/Magenta
+python3 render_video.py --preset meow_sunset            # Gold/Koralle-Stacheln, Candy-Bälle, Meow bei jedem Bounce
 python3 render_video.py --all                           # alle Presets
 python3 render_video.py --preset neon_trails --seed 12  # neue Story, gleiche DNA
 python3 render_video.py --preset mono_gear --preview    # schnell: 540x960/30fps, identische Story
 ```
+Eigener Bounce-Sound: im Preset `audio.bounce_sample` (Pfad zu mp3/wav) setzen,
+`audio.bounce_sample_mode` = `pitched` (auf die Melodie gestimmt) oder `plain` (Originalton).
+
 Optionen: `--melody fur_elise|ode_to_joy|mountain_king`, `--title "..."`,
 `--bottom "..."` (leer = ausblenden), `--watermark "@deinhandle"`, `--no-audio`,
 `--seconds N`, `--spawn X Y` (Director überspringen), `--out pfad.mp4`.

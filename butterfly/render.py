@@ -77,6 +77,9 @@ class Renderer:
         return hsv(base, self.st["ring_sat"], self.st["ring_val"])
 
     def spike_color(self, t, ang, k):
+        if self.st["spike_mode"] == "alt":  # long / short spikes in two own colours, gentle shimmer
+            h = self.st["spike_hues"][k % 2] + 10.0 * math.sin(2 * math.pi * t / self.col["hue_period"] + k * 0.6)
+            return hsv(h, self.st.get("spike_sat", 0.8), self.st.get("spike_val", 1.0))
         if self.st["spike_mode"] == "per_slot":
             base = self.st.get("ring_hue0", 278.0) + self.hue_t(t) + 120.0 - k * 30.0
             return hsv(base, self.st["ring_sat"], self.st["ring_val"])

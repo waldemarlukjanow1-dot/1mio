@@ -8,6 +8,7 @@ hypothesis (see docs/VISUAL_DNA.md). Only public-domain melodies are built in.
 from __future__ import annotations
 
 import math
+import os
 import wave
 
 import numpy as np
@@ -54,6 +55,32 @@ def pop(sr: int, rng) -> np.ndarray:
     return noise * np.exp(-t * 45) * 0.5 + np.sin(2 * math.pi * 90 * t) * np.exp(-t * 30) * 0.6
 
 
+def load_sample(path: str, sr: int, thresh_db: float = -40.0) -> np.ndarray:
+    """Decode any audio file to mono float, trim leading/trailing silence, normalise."""
+    import subprocess
+    from .config import ROOT
+    p = path if os.path.isabs(path) else str(ROOT / path)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-vn", "-ac", "1", "-ar", str(sr),
+                          "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, dtype="<f4").astype(np.float64)
+    env = np.convolve(np.abs(x), np.ones(256) / 256, mode="same")
+    on = np.nonzero(env > 10 ** (thresh_db / 20))[0]
+    if len(on):
+        x = x[max(0, on[0] - 64): on[-1] + 64]
+    x = x / (np.max(np.abs(x)) or 1.0)
+    fade = min(len(x), int(0.01 * sr))
+    x[:fade] *= np.linspace(0, 1, fade)
+    x[-fade:] *= np.linspace(1, 0, fade)
+    return x
+
+
+def repitch(x: np.ndarray, semitones: float) -> np.ndarray:
+    """Pitch shift by resampling (faster+higher / slower+deeper, like a sampler)."""
+    r = 2 ** (semitones / 12.0)
+    idx = np.arange(0, len(x) - 1, r)
+    return np.interp(idx, np.arange(len(x)), x)
+
+
 def build_soundtrack(cfg: dict, sim, duration: float, path: str) -> dict:
     a = cfg["audio"]
     sr = int(a["sample_rate"])
@@ -63,6 +90,25 @@ def build_soundtrack(cfg: dict, sim, duration: float, path: str) -> dict:
     mel = MELODIES[a["melody"]]
     k = 0
     notes = 0
+    sample = load_sample(a["bounce_sample"], sr) if a.get("bounce_sample") else None
+    center = sorted(mel)[len(mel) // 2]
+    bounce_t = [e[1] for e in sim.events if e[0] == "bounce"]
+
+    def sample_for(note, t):
+        """Sample tuned to the melody note (or unaltered), cut shortly after the next
+        bounce so fast bounce chains stay clear instead of piling up."""
+        semis = 0.0
+        if a.get("bounce_sample_mode", "pitched") == "pitched":
+            semis = max(-9.0, min(9.0, note - center))
+        s = repitch(sample, semis).copy()
+        nxt = next((b for b in bounce_t if b > t + 1e-6), None)
+        if nxt is not None:
+            keep = int((nxt - t + 0.12) * sr)
+            if keep < len(s):
+                f = min(keep, int(0.08 * sr))
+                s = s[:keep]
+                s[-f:] *= np.linspace(1, 0, f)
+        return s
 
     def put(sig, t, gain):
         i = int(t * sr)
@@ -77,15 +123,21 @@ def build_soundtrack(cfg: dict, sim, duration: float, path: str) -> dict:
             k += 1
             notes += 1
             gain = 0.55 if kind == "bounce" else 0.7
-            put(tone(midi_hz(note), sr), t, gain)
-            if kind == "death":
+            if kind == "bounce" and sample is not None:
+                put(sample_for(note, t), t, 0.9)
+            else:
+                put(tone(midi_hz(note), sr), t, gain)
+            if kind == "death" and sample is None:
                 put(tone(midi_hz(note - 12), sr, 1.6, 0.6), t, 0.35)
         if kind == "death":
             put(pop(sr, rng), t, 0.35)
         if kind == "escape":
             root = mel[0]
+            if sample is not None:  # escape fanfare with the sample: rising major triad
+                for j, iv in enumerate([-5, -1, 2, 7]):
+                    put(repitch(sample, iv), t + j * 0.12, 0.7)
             for j, iv in enumerate([0, 4, 7, 12, 16, 19, 24]):
-                put(tone(midi_hz(root - 12 + iv), sr, 2.2), t + j * 0.06, 0.45)
+                put(tone(midi_hz(root - 12 + iv), sr, 2.2), t + j * 0.06, 0.25 if sample is not None else 0.45)
             m = int(sr * 1.4)
             tt = np.arange(m) / sr
             put(rng.standard_normal(m) * np.exp(-tt * 3.5) * 0.12, t, 1.0)

@@ -30,7 +30,8 @@ def _ffmpeg_cmd(cfg, w, h, fps, audio, out):
     return cmd
 
 
-def run(cfg: dict, out_path: str | Path, verbose: bool = True, max_frames: int | None = None) -> dict:
+def run(cfg: dict, out_path: str | Path, verbose: bool = True, max_frames: int | None = None,
+        caption: bool = True) -> dict:
     if shutil.which("ffmpeg") is None:
         raise RuntimeError("ffmpeg not found on PATH")
     out_path = Path(out_path)
@@ -80,8 +81,10 @@ def run(cfg: dict, out_path: str | Path, verbose: bool = True, max_frames: int |
         "render_seconds": round(time.time() - t0, 1),
     })
     out_path.with_suffix(".json").write_text(json.dumps(report, indent=2))
-    if max_frames is None:  # only finished videos get a (never repeating) post caption
-        cap = make_caption(report, cfg["audio"]["melody"] if cfg["audio"]["enabled"] else "", out_path.name)
+    if caption and max_frames is None:  # only finished videos get a (never repeating) post caption
+        au = cfg["audio"]
+        snd = au.get("caption_sound_tag") if au["enabled"] and au.get("bounce_sample") else None
+        cap = make_caption(report, au["melody"] if au["enabled"] else "", out_path.name, snd)
         report["caption"] = cap
         out_path.with_name(out_path.stem + "_caption.txt").write_text(caption_text(cap))
         out_path.with_suffix(".json").write_text(json.dumps(report, indent=2, ensure_ascii=False))

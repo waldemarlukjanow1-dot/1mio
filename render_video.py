@@ -59,7 +59,7 @@ def main(argv=None):
         name = Path(preset).stem
         out = a.out if (a.out and not a.all) else str(
             ROOT / "output" / f"{name}_s{cfg['director']['seed']}{'_preview' if a.preview else ''}.mp4")
-        run(cfg, out, max_frames=max_frames)
+        run(cfg, out, max_frames=max_frames, caption=not a.preview)
 
 
 if __name__ == "__main__":

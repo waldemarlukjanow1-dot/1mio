@@ -241,6 +241,13 @@ Physik, Farbreihe als Fortschritt, Dramaturgie). Beispiel `presets/crystal_duo.j
 * **Neue Ballpalette** in Regenbogen-Reihenfolge (bleibt als Fortschrittsanzeige
   lesbar): 345, 18, 45, 85, 155, 195, 228, 262, 292, weiß.
 
+`presets/meow_sunset.json`: gleiche Kristall-Stacheln, aber eigene Stachelfarben
+(`spike_mode "alt"`: lange = Gold 44, kurze = Koralle 8, leichtes Schimmern) auf
+Indigo↔Violett-Ring; Candy-Palette 5, 25, 52, 78, 140, 175, 205, 250, 300, weiß (S 0.75).
+Ton: eigenes Sample (`assets/sounds/deep_meow.mp3`) bei jedem Bounce, auf die
+Melodie-Noten gestimmt (Resampling, max. ±9 Halbtöne), wird beim nächsten Bounce
+ausgeblendet, damit schnelle Bounce-Ketten klar bleiben; Ausbruch = steigender Meow-Dreiklang.
+
 QA liest Palette, Längenfenster und Hook-Fenster aus dem Render-Report,
 eigene Paletten werden also korrekt geprüft.
 

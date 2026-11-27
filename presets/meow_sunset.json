@@ -1,0 +1,27 @@
+{
+  "_reference": "Crystal spikes (alternating long/short) in two own colours: gold long spikes, coral short spikes, on a deep indigo->violet ring. New candy ball palette. Deep meow sample on every bounce. Mechanics unchanged.",
+  "arena": {
+    "gaps": [[0, 26], [180, 26]],
+    "spike_tip": 0.835,
+    "spike_tip_alt": 0.885,
+    "spike_base_frac": 0.78
+  },
+  "style": {
+    "ring_mode": "duo", "duo_hues": [238, 282], "ring_sat": 0.72, "ring_val": 0.95,
+    "spike_mode": "alt", "spike_hues": [44, 8], "spike_sat": 0.78, "spike_val": 1.0,
+    "spike_style": "crystal",
+    "ball_mode": "glossy", "ball_glow": 0.5, "corpse_mode": "glossy",
+    "trails": true, "trail_sat": 0.32
+  },
+  "colors": {
+    "ball_hues": [5, 25, 52, 78, 140, 175, 205, 250, 300, "white"],
+    "ball_sat": 0.75, "ball_val": 1.0
+  },
+  "audio": {
+    "bounce_sample": "assets/sounds/deep_meow.mp3",
+    "bounce_sample_mode": "pitched",
+    "note_on": ["bounce"],
+    "caption_sound_tag": "#meow"
+  },
+  "director": { "seed": 33 }
+}

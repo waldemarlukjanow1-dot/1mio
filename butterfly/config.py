@@ -102,6 +102,8 @@ DEFAULTS: dict = {
         "sample_rate": 44100,
         "note_on": ["bounce", "death"],
         "volume": 0.8,
+        "bounce_sample": None,        # e.g. "assets/sounds/deep_meow.mp3" -> plays on every bounce
+        "bounce_sample_mode": "pitched",  # pitched = tuned to the melody | plain = original pitch
     },
 }
 
