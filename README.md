@@ -29,7 +29,8 @@ Optionen: `--melody fur_elise|ode_to_joy|mountain_king`, `--title "..."`,
 `--seconds N`, `--spawn X Y` (Director überspringen), `--out pfad.mp4`.
 
 Ausgabe: `output/<preset>_s<seed>.mp4` + `.json` (Story-Report: Spawn, Todeszeiten,
-Ausbruch, Anzahl Noten). Das MP4 wird erst nach erfolgreichem Encoding an seinen
+Ausbruch, Anzahl Noten) + `_caption.txt` (Post-Beschreibung mit 5 Hashtags, nie
+wiederholt – Verlauf in `captions/history.json`). Das MP4 wird erst nach erfolgreichem Encoding an seinen
 Platz verschoben – es entstehen keine halben Dateien.
 
 ## Qualitätskontrolle

@@ -1,0 +1,116 @@
+"""Post caption for every rendered video: a fitting description + exactly 5 hashtags.
+
+Rule (see CLAUDE.md): every video gets a caption, and no caption may repeat.
+The text is built from the video's actual story (number of balls, escape
+second, melody, look) and checked against captions/history.json, so the same
+description or the same hashtag set is never used twice.
+"""
+from __future__ import annotations
+
+import json
+import random
+from pathlib import Path
+
+from .config import ROOT
+
+HISTORY = ROOT / "captions" / "history.json"
+
+MELODY_NAMES = {
+    "fur_elise": "Für Elise",
+    "ode_to_joy": "Ode to Joy",
+    "mountain_king": "In the Hall of the Mountain King",
+}
+
+LOOKS = {
+    "neon_trails": "neon trails",
+    "mono_gear": "white gear ring",
+    "rainbow_ring": "rainbow ring",
+    "crystal_duo": "crystal spikes",
+}
+
+HOOKS = [
+    "Every ball that dies changes the fate of the next one.",
+    "One tiny nudge at the start decides everything.",
+    "Ball {balls} finally found the way out.",
+    "{deaths} balls had to fall so one could escape.",
+    "Nobody makes it out alone.",
+    "Watch the graveyard build the path to freedom.",
+    "It took {escape} seconds and {deaths} failed attempts.",
+    "The first ball never had a chance. The last one did.",
+    "Each failure becomes a stepping stone.",
+    "Chaos, but every bounce plays a note.",
+    "Small change, huge consequence.",
+    "Same start, same drop, completely different ending.",
+]
+
+MIDDLES = [
+    "Every bounce plays the next note of a song.",
+    "Listen closely: the collisions are the music.",
+    "The {look} are new, the butterfly effect is the same.",
+    "Count the grey balls: each one is a lost attempt.",
+    "No editing, just physics.",
+    "Ball #{balls} is the one to watch.",
+    "The melody only exists because the balls collide.",
+    "Pure physics, zero luck.",
+]
+
+CTAS = [
+    "Did you recognize the music? 🎵",
+    "Which ball were you rooting for?",
+    "Guess the song before the escape 👀",
+    "Watch it again and follow the first ball.",
+    "Comment the song name 🎹",
+    "Did you see the escape coming?",
+    "Which colour should win next time?",
+    "Rate the escape from 1 to 10 👇",
+]
+
+CORE_TAGS = ["#butterflyeffect", "#satisfying", "#physics", "#bouncingball", "#oddlysatisfying"]
+EXTRA_TAGS = ["#simulation", "#physicssimulation", "#satisfyingvideo", "#chaos", "#chaostheory",
+              "#fyp", "#foryou", "#viral", "#music", "#pianomusic", "#classicalmusic",
+              "#mesmerizing", "#loop", "#visualart", "#science"]
+MELODY_TAGS = {"fur_elise": "#furelise", "ode_to_joy": "#odetojoy", "mountain_king": "#hallofthemountainking"}
+
+
+def _load():
+    try:
+        return json.loads(HISTORY.read_text())
+    except (FileNotFoundError, json.JSONDecodeError):
+        return []
+
+
+def make_caption(report: dict, melody: str, video_name: str) -> dict:
+    hist = _load()
+    used_text = {h["description"] for h in hist}
+    used_tags = {tuple(sorted(h["hashtags"])) for h in hist}
+    used_hooks = {h.get("hook") for h in hist[-len(HOOKS) + 1:]}  # rotate hooks before reusing
+    deaths = len(report.get("deaths", []))
+    facts = {
+        "deaths": deaths,
+        "balls": deaths + 1,
+        "escape": int(round(report.get("escape_time") or report.get("duration", 0))),
+        "look": LOOKS.get(report.get("preset"), "new look"),
+    }
+    rng = random.Random(f"{video_name}-{len(hist)}")
+    for _ in range(500):
+        hooks = [h for h in HOOKS if h not in used_hooks] or HOOKS
+        hook = rng.choice(hooks)
+        text = " ".join(s.format(**facts) for s in (hook, rng.choice(MIDDLES), rng.choice(CTAS)))
+        tags = rng.sample(CORE_TAGS, 2) + rng.sample(EXTRA_TAGS, 2)
+        tags.append(MELODY_TAGS.get(melody, rng.choice(EXTRA_TAGS)))
+        if len(set(tags)) != 5:
+            continue
+        if text not in used_text and tuple(sorted(tags)) not in used_tags:
+            break
+    else:
+        raise RuntimeError("no unused caption left - extend the template lists in butterfly/caption.py")
+    entry = {"video": video_name, "hook": hook, "description": text, "hashtags": tags,
+             "melody": MELODY_NAMES.get(melody, melody)}
+    hist.append(entry)
+    HISTORY.parent.mkdir(parents=True, exist_ok=True)
+    HISTORY.write_text(json.dumps(hist, indent=2, ensure_ascii=False))
+    return entry
+
+
+def caption_text(entry: dict) -> str:
+    return f"{entry['description']}\n\n{' '.join(entry['hashtags'])}\n"

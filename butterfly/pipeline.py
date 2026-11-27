@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 from .audio import build_soundtrack
+from .caption import caption_text, make_caption
 from .director import direct
 from .render import Renderer
 
@@ -79,6 +80,13 @@ def run(cfg: dict, out_path: str | Path, verbose: bool = True, max_frames: int |
         "render_seconds": round(time.time() - t0, 1),
     })
     out_path.with_suffix(".json").write_text(json.dumps(report, indent=2))
+    if max_frames is None:  # only finished videos get a (never repeating) post caption
+        cap = make_caption(report, cfg["audio"]["melody"] if cfg["audio"]["enabled"] else "", out_path.name)
+        report["caption"] = cap
+        out_path.with_name(out_path.stem + "_caption.txt").write_text(caption_text(cap))
+        out_path.with_suffix(".json").write_text(json.dumps(report, indent=2, ensure_ascii=False))
+        if verbose:
+            print("[caption]\n" + caption_text(cap))
     if verbose:
         print(f"[done] {out_path} in {report['render_seconds']}s")
     return report
