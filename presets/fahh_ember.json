@@ -1,0 +1,25 @@
+{
+  "_reference": "Ember look: red->orange flowing ring, gold/ice-blue crystal spikes, warm-to-cool ball palette. Effects from aurora_pulse. 'Fahh' meme sound on every bounce, tuned to the melody. Mechanics unchanged.",
+  "arena": { "gaps": [[0, 26], [180, 26]] },
+  "style": {
+    "ring_mode": "duo", "duo_hues": [4, 34], "ring_sat": 0.8, "ring_val": 1.0,
+    "spike_mode": "alt", "spike_hues": [50, 196], "spike_sat": 0.6, "spike_val": 1.0,
+    "spike_style": "crystal",
+    "ball_mode": "glossy", "ball_glow": 0.6, "corpse_mode": "glossy",
+    "trails": false,
+    "fx_shockwave": true, "fx_corpse_flash": true, "fx_ring_flash": 0.5, "fx_comet_tail": 0.22,
+    "particles_death": 80
+  },
+  "colors": {
+    "ball_hues": [348, 14, 36, 58, 96, 168, 192, 236, 276, "white"],
+    "ball_sat": 0.92, "ball_val": 1.0
+  },
+  "audio": {
+    "melody": "mountain_king",
+    "bounce_sample": "assets/sounds/fahh.mp3",
+    "bounce_sample_mode": "pitched",
+    "note_on": ["bounce"],
+    "caption_sound_tag": "#fahh"
+  },
+  "director": { "seed": 55 }
+}

@@ -28,6 +28,7 @@ LOOKS = {
     "crystal_duo": "crystal spikes",
     "meow_sunset": "golden spikes",
     "aurora_pulse": "aurora colours",
+    "fahh_ember": "ember colours",
 }
 
 HOOKS = [
