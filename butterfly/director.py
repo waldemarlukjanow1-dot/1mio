@@ -64,6 +64,7 @@ def evaluate(cfg: dict, res) -> tuple[float, list[str]]:
     score += _spearman(lt) * 6.0
     score += min(len(res.deaths), 10) * 0.8      # completing the colour cycle is a payoff
     score += min(res.bounces, 120) * 0.03
+    score += min(res.near_misses, 4) * d.get("near_miss_weight", 0.0)  # "so close!" moments
     if why:
         score -= 1000 + 100 * len(why)
     return score, why
@@ -88,7 +89,7 @@ def direct(cfg: dict, verbose: bool = True):
             best = (score, sp, why)
             if verbose:
                 lt = " ".join(f"{x:.1f}" for x in res.lifetimes)
-                print(f"  [{tried:3d}] spawn={sp} score={score:8.2f} escape={res.escape_time and round(res.escape_time,1)} "
+                print(f"  [{tried:3d}] spawn={sp} score={score:8.2f} escape={res.escape_time and round(res.escape_time,1)} near={res.near_misses} "
                       f"deaths={len(res.deaths)} bounces={res.bounces} life=[{lt}] {'; '.join(why)}")
         # good enough -> stop early
         if not why and score > d.get("accept_score", 1e9):
@@ -99,6 +100,7 @@ def direct(cfg: dict, verbose: bool = True):
         "spawn": sp, "score": round(score, 3), "warnings": why,
         "escape_time": res.escape_time, "deaths": [round(t, 3) for t in res.deaths],
         "lifetimes": [round(t, 3) for t in res.lifetimes], "bounces": res.bounces,
+        "near_misses": res.near_misses,
         "candidates_tried": tried,
     }
     return res, arena, report

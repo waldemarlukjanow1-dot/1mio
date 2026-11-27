@@ -29,6 +29,7 @@ LOOKS = {
     "meow_sunset": "golden spikes",
     "aurora_pulse": "aurora colours",
     "fahh_ember": "ember colours",
+    "rizz_toxic": "toxic colours",
 }
 
 HOOKS = [

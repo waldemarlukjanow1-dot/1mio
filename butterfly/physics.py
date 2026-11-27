@@ -99,6 +99,7 @@ class SimResult:
     deaths: list = field(default_factory=list)   # death times
     bounces: int = 0
     aborted: str | None = None
+    near_misses: int = 0   # balls that reached a gap mouth but still died (tension moments)
 
     @property
     def lifetimes(self):
@@ -134,6 +135,7 @@ def simulate(cfg: dict, arena: Arena, spawn: tuple, max_time: float | None = Non
     tail_r = arena.band_outer + 3 * rb      # escape confirmed here
     n_frames_max = int(max_time * fps)
     bounce_cool = 0.0
+    near = False
     for fi in range(n_frames_max):
         path = []
         for _ in range(sub):
@@ -177,6 +179,8 @@ def simulate(cfg: dict, arena: Arena, spawn: tuple, max_time: float | None = Non
                             bounce_cool = 0.04
             path.append((idx, x, y))
             r = math.hypot(x, y)
+            if not near and r > arena.spike_tip - 0.03 and arena.in_gap(math.degrees(math.atan2(y, x)) % 360.0):
+                near = True
             if escaped:
                 continue
             if r > tail_r:
@@ -190,6 +194,10 @@ def simulate(cfg: dict, arena: Arena, spawn: tuple, max_time: float | None = Non
                 corpses.append((x, y, idx, t))
                 res.deaths.append(t)
                 res.events.append(("death", t, idx, x, y, None))
+                if near:
+                    res.near_misses += 1
+                    res.events.append(("near_miss", t, idx, x, y, None))
+                near = False
                 dead_wait = ph["respawn_delay"]
                 if dead_wait <= 0:
                     dead_wait = 1e-9

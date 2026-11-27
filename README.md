@@ -23,6 +23,7 @@ python3 render_video.py --preset crystal_duo            # eigener Look: Kristall
 python3 render_video.py --preset meow_sunset            # Gold/Koralle-Stacheln, Candy-Bälle, Meow bei jedem Bounce
 python3 render_video.py --preset aurora_pulse           # Aurora-Farben + Effekte (Schockwellen, Kometenschweif)
 python3 render_video.py --preset fahh_ember             # Glut-Farben + Effekte, 'Fahh'-Sound bei jedem Bounce
+python3 render_video.py --preset rizz_toxic             # Toxic-Farben, RIZZ-Sound, viele Beinahe-Ausbrüche
 python3 render_video.py --all                           # alle Presets
 python3 render_video.py --preset neon_trails --seed 12  # neue Story, gleiche DNA
 python3 render_video.py --preset mono_gear --preview    # schnell: 540x960/30fps, identische Story

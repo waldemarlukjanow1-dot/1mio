@@ -1,0 +1,27 @@
+{
+  "_reference": "Toxic look: lime->green flowing ring, hot-pink/orange crystal spikes, new ball palette, all effects. RIZZ meme sound on every bounce (narrow pitch range so the meme stays recognisable). Director favours 'so close' near-misses at the gaps; short tail for a tighter loop.",
+  "video": { "tail_after_escape": 1.0 },
+  "arena": { "gaps": [[0, 26], [180, 26]] },
+  "style": {
+    "ring_mode": "duo", "duo_hues": [88, 140], "ring_sat": 0.82, "ring_val": 1.0,
+    "spike_mode": "alt", "spike_hues": [322, 22], "spike_sat": 0.8, "spike_val": 1.0,
+    "spike_style": "crystal",
+    "ball_mode": "glossy", "ball_glow": 0.6, "corpse_mode": "glossy",
+    "trails": false,
+    "fx_shockwave": true, "fx_corpse_flash": true, "fx_ring_flash": 0.5, "fx_comet_tail": 0.22,
+    "particles_death": 80
+  },
+  "colors": {
+    "ball_hues": [0, 28, 50, 170, 200, 222, 248, 272, 312, "white"],
+    "ball_sat": 0.95, "ball_val": 1.0
+  },
+  "audio": {
+    "melody": "ode_to_joy",
+    "bounce_sample": "assets/sounds/rizz.mp3",
+    "bounce_sample_mode": "pitched",
+    "pitch_range": 5,
+    "note_on": ["bounce"],
+    "caption_sound_tag": "#rizz"
+  },
+  "director": { "seed": 66, "near_miss_weight": 1.5 }
+}

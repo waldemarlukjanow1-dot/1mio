@@ -99,7 +99,8 @@ def build_soundtrack(cfg: dict, sim, duration: float, path: str) -> dict:
         bounce so fast bounce chains stay clear instead of piling up."""
         semis = 0.0
         if a.get("bounce_sample_mode", "pitched") == "pitched":
-            semis = max(-9.0, min(9.0, note - center))
+            pr = float(a.get("pitch_range", 9.0))  # smaller = meme sound stays recognisable
+            semis = max(-pr, min(pr, note - center))
         s = repitch(sample, semis).copy()
         nxt = next((b for b in bounce_t if b > t + 1e-6), None)
         if nxt is not None:

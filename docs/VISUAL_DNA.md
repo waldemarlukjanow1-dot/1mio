@@ -255,6 +255,15 @@ Neon-Palette (S 1.0). Optionale Effekte (`style.fx_*`, rein optisch):
 * `fx_ring_flash` – Ring/Stacheln blitzen beim Tod Richtung Weiß (Abklingzeit 0.12 s)
 * `fx_comet_tail` – leuchtender Schweif der letzten N Sekunden statt fester Spuren
 
+### Viralitäts-Hebel, die das System steuern kann (Hypothesen, keine Garantie)
+* **Beinahe-Ausbrüche**: Die Physik zählt Bälle, die in der Lückenöffnung waren
+  und trotzdem sterben (`near_misses`). Mit `director.near_miss_weight` (z. B. 1.5)
+  bevorzugt der Director Storys mit vielen „so knapp!“-Momenten.
+* **Kurzer Nachlauf** (`video.tail_after_escape` 1.0 s) → schnellerer Loop-Neustart.
+* **Wiedererkennbarer Meme-Sound**: `audio.pitch_range` begrenzt die Umstimmung
+  (z. B. ±5 Halbtöne), damit der Sound erkennbar bleibt und trotzdem Melodie spielt.
+* **Kommentar-Frage** in Bild („Did you recognize the music?“) und Beschreibung.
+
 QA liest Palette, Längenfenster und Hook-Fenster aus dem Render-Report,
 eigene Paletten werden also korrekt geprüft.
 
