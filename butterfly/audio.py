@@ -81,6 +81,60 @@ def repitch(x: np.ndarray, semitones: float) -> np.ndarray:
     return np.interp(idx, np.arange(len(x)), x)
 
 
+def load_song(path: str, sr: int, start: float, length: float) -> np.ndarray:
+    """Mono excerpt of a song file: `length` s starting at `start` s."""
+    import subprocess
+    from .config import ROOT
+    p = path if os.path.isabs(path) else str(ROOT / path)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{start:.3f}", "-t", f"{length:.3f}", "-i", p,
+                          "-vn", "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, dtype="<f4").astype(np.float64)
+    return x / (np.max(np.abs(x)) or 1.0)
+
+
+def song_track(cfg: dict, sim, buf: np.ndarray, sr: int) -> dict:
+    """SONG MODE: every bounce plays the next piece of the song, continuing exactly
+    where the previous bounce stopped. When a ball dies the song jumps back to the
+    section start for the next attempt (each attempt = 'how far does it get?').
+    A piece lasts until the next collision, at most `song_chunk_max` s, with short
+    fades so cuts never click."""
+    a = cfg["audio"]
+    song = load_song(a["song"], sr, float(a.get("song_start", 0.0)), float(a.get("song_section", 60.0)))
+    cmax = float(a.get("song_chunk_max", 0.9))
+    fade = int(float(a.get("song_fade", 0.025)) * sr)
+    hits = [e[1] for e in sim.events if e[0] in ("bounce", "death", "escape")]
+    cursor = 0          # samples into the section
+    pieces = 0
+    furthest = 0
+
+    def play(t, length_s, gain=1.0):
+        nonlocal cursor
+        L = int(length_s * sr)
+        piece = song[cursor: cursor + L].copy()
+        if len(piece) < 2 * fade + 2:
+            return
+        piece[:fade] *= np.linspace(0, 1, fade)
+        piece[-fade:] *= np.linspace(1, 0, fade)
+        i = int(t * sr)
+        j = min(len(buf), i + len(piece))
+        if i < len(buf):
+            buf[i:j] += piece[: j - i] * gain
+        cursor = min(len(song) - 1, cursor + len(piece))
+
+    for kind, t, idx, x, y, extra in sim.events:
+        if kind == "bounce":
+            nxt = next((h for h in hits if h > t + 1e-6), t + cmax)
+            play(t, max(0.12, min(cmax, nxt - t + 0.02)))
+            pieces += 1
+            furthest = max(furthest, cursor)
+        elif kind == "death":
+            cursor = 0  # new attempt -> song starts again
+        elif kind == "escape":
+            play(t, float(a.get("song_escape", 2.5)), 1.0)  # reward: the song keeps going
+    return {"pieces": pieces, "furthest_s": round(furthest / sr, 2)}
+
+
 def build_soundtrack(cfg: dict, sim, duration: float, path: str, offset: float = 0.0) -> dict:
     """duration = video length; offset = sim time of the first video frame. The full
     soundtrack is synthesised and the first `offset` s are cut, so sounds that
@@ -93,7 +147,8 @@ def build_soundtrack(cfg: dict, sim, duration: float, path: str, offset: float =
     mel = MELODIES[a["melody"]]
     k = 0
     notes = 0
-    sample = load_sample(a["bounce_sample"], sr) if a.get("bounce_sample") else None
+    song_info = song_track(cfg, sim, buf, sr) if a.get("song") else None
+    sample = None if song_info else load_sample(a["bounce_sample"], sr) if a.get("bounce_sample") else None
     center = sorted(mel)[len(mel) // 2]
     bounce_t = [e[1] for e in sim.events if e[0] == "bounce"]
 
@@ -122,6 +177,10 @@ def build_soundtrack(cfg: dict, sim, duration: float, path: str, offset: float =
         buf[i:j] += sig[: j - i] * gain
 
     for kind, t, idx, x, y, extra in sim.events:
+        if song_info is not None:
+            if kind == "death":
+                put(pop(sr, rng), t, 0.25)
+            continue
         if kind in a["note_on"]:
             note = mel[k % len(mel)]
             k += 1
@@ -155,4 +214,6 @@ def build_soundtrack(cfg: dict, sim, duration: float, path: str, offset: float =
         w.setsampwidth(2)
         w.setframerate(sr)
         w.writeframes(stereo.tobytes())
+    if song_info is not None:
+        return {"notes": song_info["pieces"], "song": song_info, "samples": n}
     return {"notes": notes, "samples": n}

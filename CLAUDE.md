@@ -17,4 +17,8 @@
   also so, wie `rizz_toxic_s66` bei 0:03 aussieht. Die Zeit davor wird nur im Hintergrund
   simuliert (`video.start_after_hits` = 2, `video.start_lead` = 0.15).
 - Zuletzt gewünschter Bounce-Sound: `assets/sounds/rizz.mp3`.
+- **Song-Modus** (`audio.song`): jeder Bounce spielt das nächste Stück des Songs weiter,
+  ein Tod startet den Song neu. `assets/sounds/elevator_music.mp3` (3:10) ist in ~4 Abschnitte
+  à ~47 s geteilt → je Video ein eigener `audio.song_start` (0.48 / 47.5 / 95 / 142.5).
+  Musik von Kevin MacLeod (CC BY 4.0) → Credit-Zeile steht automatisch in der Beschreibung.
 - Nach jedem Render `python3 tools/qa.py <video>` ausführen und den Kontaktbogen ansehen.

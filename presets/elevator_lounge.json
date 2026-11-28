@@ -1,0 +1,27 @@
+{
+  "_reference": "Lounge look: warm walnut/amber ring, champagne + plum crystal spikes, velvet ball palette, comet tail + shockwaves. SONG MODE: each bounce plays the next piece of the elevator song, a death restarts it. Video k of the song uses audio.song_start = section k.",
+  "video": { "tail_after_escape": 1.0 },
+  "arena": { "gaps": [[0, 26], [180, 26]] },
+  "style": {
+    "ring_mode": "duo", "duo_hues": [24, 38], "ring_sat": 0.62, "ring_val": 0.9,
+    "spike_mode": "alt", "spike_hues": [46, 300], "spike_sat": 0.45, "spike_val": 1.0,
+    "spike_style": "crystal",
+    "ball_mode": "glossy", "ball_glow": 0.55, "corpse_mode": "glossy",
+    "trails": false,
+    "fx_shockwave": true, "fx_corpse_flash": true, "fx_ring_flash": 0.4, "fx_comet_tail": 0.22,
+    "particles_death": 70
+  },
+  "colors": {
+    "ball_hues": [345, 15, 40, 70, 150, 185, 215, 250, 280, "white"],
+    "ball_sat": 0.8, "ball_val": 0.98
+  },
+  "audio": {
+    "song": "assets/sounds/elevator_music.mp3",
+    "song_start": 0.48,
+    "song_section": 47.0,
+    "song_chunk_max": 0.9,
+    "caption_sound_tag": "#elevatormusic",
+    "credit": "Music: \"Local Forecast - Elevator\" by Kevin MacLeod (incompetech.com), CC BY 4.0"
+  },
+  "director": { "seed": 121, "near_miss_weight": 1.5 }
+}

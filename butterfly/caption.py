@@ -35,6 +35,7 @@ LOOKS = {
     "rizz_goldrush": "gold rush colours",
     "meow_bubblegum": "bubblegum colours",
     "fahh_prism": "prism colours",
+    "elevator_lounge": "lounge colours",
 }
 
 HOOKS = [
@@ -132,4 +133,5 @@ def _make_caption(report: dict, melody: str, video_name: str, sound_tag: str | N
 
 
 def caption_text(entry: dict) -> str:
-    return f"{entry['description']}\n\n{' '.join(entry['hashtags'])}\n"
+    credit = f"\n{entry['credit']}" if entry.get("credit") else ""
+    return f"{entry['description']}{credit}\n\n{' '.join(entry['hashtags'])}\n"
