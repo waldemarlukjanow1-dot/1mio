@@ -255,6 +255,12 @@ Neon-Palette (S 1.0). Optionale Effekte (`style.fx_*`, rein optisch):
 * `fx_ring_flash` – Ring/Stacheln blitzen beim Tod Richtung Weiß (Abklingzeit 0.12 s)
 * `fx_comet_tail` – leuchtender Schweif der letzten N Sekunden statt fester Spuren
 
+### Länge & Einstieg (Stand 2026-11-28)
+* Videolänge **32–38 s** (`director.length`, Ziel 35 s), ≥ 7 Tode, max. 8.5 s pro Ball.
+* **Direkter Einstieg**: Video beginnt 0.15 s vor dem 3. Treffer (`video.start_after_hits` = 2).
+  Leichen, Partikel, Effekte und Ton der Zeit davor werden im Hintergrund berechnet,
+  der Ton läuft also ohne Bruch weiter. QA prüft Farben ab dem ersten sichtbaren Ball.
+
 ### Viralitäts-Hebel, die das System steuern kann (Hypothesen, keine Garantie)
 * **Beinahe-Ausbrüche**: Die Physik zählt Bälle, die in der Lückenöffnung waren
   und trotzdem sterben (`near_misses`). Mit `director.near_miss_weight` (z. B. 1.5)

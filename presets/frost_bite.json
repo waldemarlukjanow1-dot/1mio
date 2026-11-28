@@ -1,0 +1,27 @@
+{
+  "_reference": "Frost look: icy cyan->blue flowing ring with crimson crystal teeth, warm-to-violet ball palette, all effects. RIZZ bounce sound. Cut-in start (video begins right before hit #3), 32-38 s.",
+  "video": { "tail_after_escape": 1.0 },
+  "arena": { "gaps": [[0, 26], [180, 26]] },
+  "style": {
+    "ring_mode": "duo", "duo_hues": [186, 218], "ring_sat": 0.62, "ring_val": 1.0,
+    "spike_mode": "alt", "spike_hues": [352, 8], "spike_sat": 0.85, "spike_val": 0.95,
+    "spike_style": "crystal",
+    "ball_mode": "glossy", "ball_glow": 0.6, "corpse_mode": "glossy",
+    "trails": false,
+    "fx_shockwave": true, "fx_corpse_flash": true, "fx_ring_flash": 0.5, "fx_comet_tail": 0.22,
+    "particles_death": 80
+  },
+  "colors": {
+    "ball_hues": [42, 62, 95, 135, 165, 265, 290, 315, 338, "white"],
+    "ball_sat": 0.9, "ball_val": 1.0
+  },
+  "audio": {
+    "melody": "fur_elise",
+    "bounce_sample": "assets/sounds/rizz.mp3",
+    "bounce_sample_mode": "pitched",
+    "pitch_range": 5,
+    "note_on": ["bounce"],
+    "caption_sound_tag": "#rizz"
+  },
+  "director": { "seed": 77, "near_miss_weight": 1.5 }
+}

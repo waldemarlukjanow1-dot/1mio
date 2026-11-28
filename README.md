@@ -24,6 +24,7 @@ python3 render_video.py --preset meow_sunset            # Gold/Koralle-Stacheln,
 python3 render_video.py --preset aurora_pulse           # Aurora-Farben + Effekte (Schockwellen, Kometenschweif)
 python3 render_video.py --preset fahh_ember             # Glut-Farben + Effekte, 'Fahh'-Sound bei jedem Bounce
 python3 render_video.py --preset rizz_toxic             # Toxic-Farben, RIZZ-Sound, viele Beinahe-Ausbrüche
+python3 render_video.py --preset frost_bite             # Eis-Ring, rote Zähne, RIZZ, 32-38 s mit direktem Einstieg
 python3 render_video.py --all                           # alle Presets
 python3 render_video.py --preset neon_trails --seed 12  # neue Story, gleiche DNA
 python3 render_video.py --preset mono_gear --preview    # schnell: 540x960/30fps, identische Story
@@ -64,6 +65,6 @@ tools/analyze_reference.py  Reverse-Engineering neuer Referenzen
 ## Neues Preset
 Kopiere ein Preset, ändere nur, was abweichen soll (z. B. `arena.gaps`,
 `style.ring_mode`, `colors.ball_hues`). Der Director sorgt automatisch dafür,
-dass ruhiger Start (1. Tod < 2 s), Eskalation und Ausbruch (50.5–60 s → Video 52–62 s) eingehalten werden –
+dass direkter Einstieg (Start vor dem 3. Treffer), Eskalation und Videolänge 32–38 s eingehalten werden –
 meldet er `WARNING`, erfüllt kein Spawnpunkt die Kriterien (dann Seed oder
 Geometrie ändern).

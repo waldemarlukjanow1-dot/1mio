@@ -30,6 +30,7 @@ LOOKS = {
     "aurora_pulse": "aurora colours",
     "fahh_ember": "ember colours",
     "rizz_toxic": "toxic colours",
+    "frost_bite": "frost colours",
 }
 
 HOOKS = [
@@ -92,7 +93,7 @@ def make_caption(report: dict, melody: str, video_name: str, sound_tag: str | No
     facts = {
         "deaths": deaths,
         "balls": deaths + 1,
-        "escape": int(round(report.get("escape_time") or report.get("duration", 0))),
+        "escape": int(round(report.get("escape_time_video") or report.get("escape_time") or report.get("duration", 0))),
         "look": LOOKS.get(report.get("preset"), "new look"),
     }
     rng = random.Random(f"{video_name}-{len(hist)}")

@@ -42,24 +42,30 @@ def run(cfg: dict, out_path: str | Path, verbose: bool = True, max_frames: int |
     sim, arena, report = direct(cfg, verbose=verbose)
     if report["warnings"]:
         print(f"[direct] WARNING best candidate violates: {report['warnings']}")
-    n = len(sim.frames) if max_frames is None else min(max_frames, len(sim.frames))
     fps = int(cfg["video"]["fps"])
+    start = sim.start_time(cfg)
+    skip = int(round(start * fps))            # frames simulated + drawn for state, not encoded
+    total = len(sim.frames)
+    n = total - skip if max_frames is None else min(max_frames, total - skip)
     duration = n / fps
     if verbose:
         print(f"[direct] spawn={report['spawn']} escape={report['escape_time'] and round(report['escape_time'], 2)}s "
-              f"deaths={len(report['deaths'])} bounces={report['bounces']} frames={n} ({duration:.2f}s)")
+              f"deaths={len(report['deaths'])} bounces={report['bounces']} frames={n} ({duration:.2f}s) "
+              f"cut-in at {start:.2f}s")
 
     with tempfile.TemporaryDirectory(dir=out_path.parent) as tmp:
         audio = None
         if cfg["audio"]["enabled"]:
             audio = os.path.join(tmp, "audio.wav")
-            report["audio"] = build_soundtrack(cfg, sim, duration, audio)
+            report["audio"] = build_soundtrack(cfg, sim, duration, audio, offset=skip / fps)
         tmp_video = os.path.join(tmp, "video" + out_path.suffix)
         r = Renderer(cfg, arena, sim)
         proc = subprocess.Popen(_ffmpeg_cmd(cfg, r.W, r.H, fps, audio, tmp_video),
                                 stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+        for i in range(skip):  # pre-roll: build corpses/particles/effects state
+            r.render_frame(i)
         try:
-            for i in range(n):
+            for i in range(skip, skip + n):
                 proc.stdin.write(r.render_frame(i))
                 if verbose and (i % (fps * 5) == 0 or i == n - 1):
                     print(f"[render] frame {i + 1}/{n}  {time.time() - t0:6.1f}s", flush=True)
@@ -76,7 +82,11 @@ def run(cfg: dict, out_path: str | Path, verbose: bool = True, max_frames: int |
         "width": r.W, "height": r.H, "preset": cfg.get("_preset_name"),
         "ring_diameter_frac": cfg["video"]["ring_diameter_frac"],
         "length_target": cfg["director"].get("length", [30, 60]),
-        "first_death_window": cfg["director"]["first_death"],
+        "first_death_window": cfg["director"]["first_death"] if not skip else [0, 3.5],
+        "cut_in": round(skip / fps, 3),
+        "deaths_in_video": sum(1 for t in report["deaths"] if t >= skip / fps),
+        "first_ball_index": sim.frames[skip]["idx"],
+        "escape_time_video": report["escape_time"] and round(report["escape_time"] - skip / fps, 3),
         "ball_hues": cfg["colors"]["ball_hues"],
         "render_seconds": round(time.time() - t0, 1),
     })

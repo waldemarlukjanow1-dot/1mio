@@ -60,7 +60,7 @@ def qa(path: str) -> bool:
 
     # frame sanity + layout on a 576-wide copy, 10 fps
     blacks, frozen, run, prev, first = 0, 0, 0, None, None
-    esc = rep.get("escape_time") or dur
+    esc = rep.get("escape_time_video") or rep.get("escape_time") or dur
     for i, f in enumerate(frames(path, fps=10)):
         if first is None and i == 30:
             first = f
@@ -85,11 +85,14 @@ def qa(path: str) -> bool:
     fd = rep.get("first_death_window", [0, 1.3])[1]
     check("hook", lt and lt[0] <= fd + 0.1, f"first death at {lt[0] if lt else None}s (max {fd}s)")
     trend = np.corrcoef(range(len(lt)), lt)[0, 1] if len(lt) > 2 else 0
-    check("arc", len(lt) >= 8 and trend > 0.6, f"{len(lt)} deaths, trend r={trend:.2f}, lifetimes={lt}")
+    need = rep.get("deaths_in_video", 9) - 1   # white ball #10 is invisible to the tracker
+    check("arc", len(lt) >= min(8, need) and trend > 0.6, f"{len(lt)} deaths, trend r={trend:.2f}, lifetimes={lt}")
     hues = [h for h in s["ball_hues"]][:9]
-    palette = [h for h in rep.get("ball_hues", DNA_HUES) if h != "white"]
+    full = rep.get("ball_hues", DNA_HUES)
+    f0 = rep.get("first_ball_index", 0) % len(full)   # video may cut in at a later ball
+    palette = [h for h in (full[f0:] + full[:f0]) * 2 if h != "white"]
     okh = all(hue_close(h, d) for h, d in zip(hues, palette))
-    check("colours", okh and len(hues) >= 8, f"measured {hues}")
+    check("colours", okh and len(hues) >= 6, f"measured {hues}")
     g = s["gravity_R_per_s2"]
     check("physics", g and abs(g - 3.37) / 3.37 < 0.15, f"gravity {g} R/s^2 (DNA 3.37)")
 

@@ -81,11 +81,14 @@ def repitch(x: np.ndarray, semitones: float) -> np.ndarray:
     return np.interp(idx, np.arange(len(x)), x)
 
 
-def build_soundtrack(cfg: dict, sim, duration: float, path: str) -> dict:
+def build_soundtrack(cfg: dict, sim, duration: float, path: str, offset: float = 0.0) -> dict:
+    """duration = video length; offset = sim time of the first video frame. The full
+    soundtrack is synthesised and the first `offset` s are cut, so sounds that
+    started just before the cut-in ring on naturally."""
     a = cfg["audio"]
     sr = int(a["sample_rate"])
     rng = np.random.default_rng(cfg["director"]["seed"])
-    n = int(math.ceil((duration + 0.5) * sr))
+    n = int(math.ceil((duration + offset + 0.5) * sr))
     buf = np.zeros(n, dtype=np.float64)
     mel = MELODIES[a["melody"]]
     k = 0
@@ -144,6 +147,7 @@ def build_soundtrack(cfg: dict, sim, duration: float, path: str) -> dict:
             put(rng.standard_normal(m) * np.exp(-tt * 3.5) * 0.12, t, 1.0)
     peak = float(np.max(np.abs(buf))) or 1.0
     buf = buf / peak * 0.89 * float(a["volume"])
+    buf = buf[int(round(offset * sr)):]
     pcm = (np.clip(buf, -1, 1) * 32767).astype("<i2")
     stereo = np.repeat(pcm[:, None], 2, axis=1)
     with wave.open(path, "wb") as w:

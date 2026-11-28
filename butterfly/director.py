@@ -48,6 +48,11 @@ def evaluate(cfg: dict, res) -> tuple[float, list[str]]:
         why.append("no escape")
     elif not (d["escape_time"][0] <= res.escape_time <= d["escape_time"][1]):
         why.append(f"escape {res.escape_time:.1f}s")
+    vid_len = None
+    if res.escape_time is not None and d.get("length"):
+        vid_len = res.escape_time - res.start_time(cfg) + cfg["video"]["tail_after_escape"]
+        if not (d["length"][0] <= vid_len <= d["length"][1]):
+            why.append(f"length {vid_len:.1f}s")
     if len(res.deaths) < d["min_deaths"]:
         why.append(f"{len(res.deaths)} deaths")
     last = (res.escape_time or 0) - (res.deaths[-1] if res.deaths else 0)
@@ -56,7 +61,9 @@ def evaluate(cfg: dict, res) -> tuple[float, list[str]]:
     if res.bounces < d["min_bounces"]:
         why.append(f"{res.bounces} bounces")
     score = 0.0
-    if res.escape_time:
+    if vid_len is not None and d.get("target_length"):
+        score -= abs(vid_len - d["target_length"]) * 0.6
+    elif res.escape_time:
         score -= abs(res.escape_time - d["target_escape"]) * 0.6
     ramp = d.get("ramp", REF_RAMP)
     ramp_err = sum(abs(a - b) for a, b in zip(lt, ramp)) / max(1, min(len(lt), len(ramp)))
@@ -101,6 +108,7 @@ def direct(cfg: dict, verbose: bool = True):
         "escape_time": res.escape_time, "deaths": [round(t, 3) for t in res.deaths],
         "lifetimes": [round(t, 3) for t in res.lifetimes], "bounces": res.bounces,
         "near_misses": res.near_misses,
+        "start_time": round(res.start_time(cfg), 3),
         "candidates_tried": tried,
     }
     return res, arena, report

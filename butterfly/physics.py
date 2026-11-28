@@ -101,6 +101,17 @@ class SimResult:
     aborted: str | None = None
     near_misses: int = 0   # balls that reached a gap mouth but still died (tension moments)
 
+    def start_time(self, cfg: dict) -> float:
+        """Video cut-in: just before collision #(start_after_hits+1)."""
+        v = cfg["video"]
+        k = int(v.get("start_after_hits", 0))
+        if k <= 0:
+            return 0.0
+        hits = [e[1] for e in self.events if e[0] in ("bounce", "death")]
+        if len(hits) <= k:
+            return 0.0
+        return max(0.0, hits[k] - float(v.get("start_lead", 0.15)))
+
     @property
     def lifetimes(self):
         t0, out = 0.0, []

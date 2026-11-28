@@ -27,12 +27,14 @@ class Core(unittest.TestCase):
                          simulate(prev, a, SPAWN, record=False).deaths)
 
     def test_dna_arc(self):
-        cfg = load_config("crystal_duo")                 # spawn chosen by the director, seed 21
-        r = simulate(cfg, build_arena(cfg["arena"]), (0.3714, -0.3583), record=False)
-        lt = r.lifetimes
-        self.assertLess(lt[0], 2.0)                      # calm but early first event
-        self.assertGreaterEqual(len(r.deaths), 9)        # full colour cycle
-        self.assertTrue(50.5 <= r.escape_time <= 60)     # video length 52-62 s
+        cfg = load_config("frost_bite")                  # spawn chosen by the director, seed 77
+        r = simulate(cfg, build_arena(cfg["arena"]), (0.1811, -0.4909), record=False)
+        start = r.start_time(cfg)
+        hits = [e[1] for e in r.events if e[0] in ("bounce", "death")]
+        self.assertAlmostEqual(start, hits[2] - 0.15, places=6)   # cut-in right before hit #3
+        length = r.escape_time - start + cfg["video"]["tail_after_escape"]
+        self.assertTrue(32 <= length <= 38)              # user target length
+        self.assertGreaterEqual(len(r.deaths), 7)
 
     def test_alternating_spikes(self):
         a = build_arena(load_config("crystal_duo")["arena"])

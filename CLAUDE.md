@@ -12,5 +12,9 @@
 - Beim Abliefern eines Videos die Beschreibung immer auch im Chat mitliefern.
 
 ## Video-Vorgaben
-- Länge 52–62 s, ruhiger Start erlaubt; Regelwerk: `docs/VISUAL_DNA.md`.
+- Länge **32–38 s** (Stand 2026-11-28; vorher 52–62 s). Regelwerk: `docs/VISUAL_DNA.md`.
+- **Direkter Einstieg**: Das Video startet 0,15 s vor dem 3. Treffer (Bounce oder Tod),
+  also so, wie `rizz_toxic_s66` bei 0:03 aussieht. Die Zeit davor wird nur im Hintergrund
+  simuliert (`video.start_after_hits` = 2, `video.start_lead` = 0.15).
+- Zuletzt gewünschter Bounce-Sound: `assets/sounds/rizz.mp3`.
 - Nach jedem Render `python3 tools/qa.py <video>` ausführen und den Kontaktbogen ansehen.
