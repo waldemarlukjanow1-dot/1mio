@@ -7,6 +7,7 @@ description or the same hashtag set is never used twice.
 """
 from __future__ import annotations
 
+import fcntl
 import json
 import random
 from pathlib import Path
@@ -88,6 +89,14 @@ def _load():
 
 
 def make_caption(report: dict, melody: str, video_name: str, sound_tag: str | None = None) -> dict:
+    """Thread/process safe: parallel renders lock the history while picking."""
+    HISTORY.parent.mkdir(parents=True, exist_ok=True)
+    with open(HISTORY.with_suffix(".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return _make_caption(report, melody, video_name, sound_tag)
+
+
+def _make_caption(report: dict, melody: str, video_name: str, sound_tag: str | None = None) -> dict:
     hist = _load()
     used_text = {h["description"] for h in hist}
     used_tags = {tuple(sorted(h["hashtags"])) for h in hist}

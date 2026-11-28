@@ -80,7 +80,7 @@ def qa(path: str) -> bool:
           f"centre=({cx:.0f},{cy:.0f}) of ({AW / 2:.0f},{Hs / 2:.0f}) diameter={2 * R / AW:.3f}W")
 
     tr = track(path, cx, cy, R)
-    s = summarize_track(tr, fps)
+    s = summarize_track(tr, fps, spawn=rep.get("spawn"))
     lt = s["lifetimes"]
     fd = rep.get("first_death_window", [0, 1.3])[1]
     check("hook", lt and lt[0] <= fd + 0.1, f"first death at {lt[0] if lt else None}s (max {fd}s)")

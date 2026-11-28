@@ -102,7 +102,7 @@ def track(path: str, cx: float, cy: float, R: float, inner=0.84):
     return out
 
 
-def summarize_track(tr, fps: float) -> dict:
+def summarize_track(tr, fps: float, spawn=None) -> dict:
     """Deaths (= teleports back to the spawn), ball hue sequence, gravity."""
     jumps, prev = [], None
     for i, p in enumerate(tr):
@@ -115,17 +115,20 @@ def summarize_track(tr, fps: float) -> dict:
         prev = (i, p)
     # keep only jumps that land near the most common spawn point
     starts = [tr[j] for j in jumps if tr[j]]
-    if starts:
+    if spawn is not None:  # known spawn (our own renders): robust against glow effects
+        sx, sy = spawn
+        jumps = [j for j in jumps if tr[j] and np.hypot(tr[j][0] - sx, tr[j][1] - sy) < 0.08]
+    elif starts:
         sx = np.median([s[0] for s in starts]); sy = np.median([s[1] for s in starts])
         jumps = [j for j in jumps if tr[j] and np.hypot(tr[j][0] - sx, tr[j][1] - sy) < 0.08]
-        # the death burst can flicker for a few frames -> one death per 0.3 s max
-        deb = []
-        for j in jumps:
-            if not deb or j - deb[-1] > 0.3 * fps:
-                deb.append(j)
-        jumps = deb
     else:
         sx = sy = None
+    # the death burst / glow effects can flicker for a few frames -> one death per 0.3 s max
+    deb = []
+    for j in jumps:
+        if not deb or j - deb[-1] > 0.3 * fps:
+            deb.append(j)
+    jumps = deb
     hues = []
     for j in [0] + jumps:
         k = j

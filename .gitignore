@@ -5,3 +5,4 @@ output/
 *.mov
 *.wav
 !docs/**/*.png
+captions/history.lock
