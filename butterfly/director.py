@@ -51,6 +51,8 @@ def evaluate(cfg: dict, res) -> tuple[float, list[str]]:
     vid_len = None
     if res.escape_time is not None and d.get("length"):
         vid_len = res.escape_time - res.start_time(cfg) + cfg["video"]["tail_after_escape"]
+        if cfg["video"].get("loop_restart"):
+            vid_len += res.start_time(cfg)       # the loop head replays the cut-in part
         if not (d["length"][0] <= vid_len <= d["length"][1]):
             why.append(f"length {vid_len:.1f}s")
     if len(res.deaths) < d["min_deaths"]:

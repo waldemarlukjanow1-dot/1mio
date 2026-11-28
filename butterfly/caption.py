@@ -36,6 +36,7 @@ LOOKS = {
     "meow_bubblegum": "bubblegum colours",
     "fahh_prism": "prism colours",
     "elevator_lounge": "lounge colours",
+    "elevator_loop": "lounge colours",
 }
 
 HOOKS = [

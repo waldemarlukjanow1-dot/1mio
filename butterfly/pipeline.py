@@ -46,7 +46,11 @@ def run(cfg: dict, out_path: str | Path, verbose: bool = True, max_frames: int |
     start = sim.start_time(cfg)
     skip = int(round(start * fps))            # frames simulated + drawn for state, not encoded
     total = len(sim.frames)
-    n = total - skip if max_frames is None else min(max_frames, total - skip)
+    loop = bool(cfg["video"].get("loop_restart")) and skip > 0 and sim.escape_time is not None
+    body = total - skip
+    n = body + (skip if loop else 0)          # loop: append the run's own first `skip` frames
+    if max_frames is not None:
+        n = min(max_frames, n)
     duration = n / fps
     if verbose:
         print(f"[direct] spawn={report['spawn']} escape={report['escape_time'] and round(report['escape_time'], 2)}s "
@@ -57,7 +61,8 @@ def run(cfg: dict, out_path: str | Path, verbose: bool = True, max_frames: int |
         audio = None
         if cfg["audio"]["enabled"]:
             audio = os.path.join(tmp, "audio.wav")
-            report["audio"] = build_soundtrack(cfg, sim, duration, audio, offset=skip / fps)
+            report["audio"] = build_soundtrack(cfg, sim, duration, audio, offset=skip / fps,
+                                               loop_head=loop, total_sim=total / fps)
         tmp_video = os.path.join(tmp, "video" + out_path.suffix)
         r = Renderer(cfg, arena, sim)
         proc = subprocess.Popen(_ffmpeg_cmd(cfg, r.W, r.H, fps, audio, tmp_video),
@@ -65,8 +70,15 @@ def run(cfg: dict, out_path: str | Path, verbose: bool = True, max_frames: int |
         for i in range(skip):  # pre-roll: build corpses/particles/effects state
             r.render_frame(i)
         try:
-            for i in range(skip, skip + n):
-                proc.stdin.write(r.render_frame(i))
+            r2 = None
+            for k in range(n):
+                if k < body:
+                    proc.stdin.write(r.render_frame(skip + k))
+                else:  # loop head: a fresh run from t=0 up to the cut-in frame
+                    if r2 is None:
+                        r2 = Renderer(cfg, arena, sim)
+                    proc.stdin.write(r2.render_frame(k - body))
+                i = k
                 if verbose and (i % (fps * 5) == 0 or i == n - 1):
                     print(f"[render] frame {i + 1}/{n}  {time.time() - t0:6.1f}s", flush=True)
             proc.stdin.close()
@@ -84,6 +96,7 @@ def run(cfg: dict, out_path: str | Path, verbose: bool = True, max_frames: int |
         "length_target": cfg["director"].get("length", [30, 60]),
         "first_death_window": cfg["director"]["first_death"] if not skip else [0, 3.5],
         "cut_in": round(skip / fps, 3),
+        "loop_restart": loop,
         "deaths_in_video": sum(1 for t in report["deaths"] if t >= skip / fps),
         "first_ball_index": sim.frames[skip]["idx"],
         "escape_time_video": report["escape_time"] and round(report["escape_time"] - skip / fps, 3),

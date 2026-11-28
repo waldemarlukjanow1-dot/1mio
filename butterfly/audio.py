@@ -135,9 +135,14 @@ def song_track(cfg: dict, sim, buf: np.ndarray, sr: int) -> dict:
             if kind == "bounce" or kind == "escape":
                 cnt = 1 if kind == "bounce" else int(a.get("song_escape_notes", 10))
                 i0 = int(t * sr)
+                nmin = int(float(a.get("song_note_min", 0.0)) * sr)
                 for _ in range(cnt):
                     s0 = on[k % len(on)]
                     s1 = on[k + 1] if k + 1 < len(on) else s0 + nmax
+                    # take whole notes until the piece is at least song_note_min long (ref: ~0.3 s per bounce)
+                    while s1 - s0 < nmin and k + 2 < len(on) and on[k + 2] - s0 <= nmax:
+                        k += 1
+                        s1 = on[k + 1]
                     piece = song[s0: s0 + min(nmax, s1 - s0)].copy()
                     if len(piece) > 2 * nf:
                         piece[:nf] *= np.linspace(0, 1, nf)
@@ -180,14 +185,15 @@ def song_track(cfg: dict, sim, buf: np.ndarray, sr: int) -> dict:
     return {"pieces": pieces, "furthest_s": round(furthest / sr, 2)}
 
 
-def build_soundtrack(cfg: dict, sim, duration: float, path: str, offset: float = 0.0) -> dict:
+def build_soundtrack(cfg: dict, sim, duration: float, path: str, offset: float = 0.0,
+                     loop_head: bool = False, total_sim: float = 0.0) -> dict:
     """duration = video length; offset = sim time of the first video frame. The full
     soundtrack is synthesised and the first `offset` s are cut, so sounds that
     started just before the cut-in ring on naturally."""
     a = cfg["audio"]
     sr = int(a["sample_rate"])
     rng = np.random.default_rng(cfg["director"]["seed"])
-    n = int(math.ceil((duration + offset + 0.5) * sr))
+    n = int(math.ceil((max(duration + offset, total_sim) + 0.5) * sr))
     buf = np.zeros(n, dtype=np.float64)
     mel = MELODIES[a["melody"]]
     k = 0
@@ -251,7 +257,11 @@ def build_soundtrack(cfg: dict, sim, duration: float, path: str, offset: float =
             put(rng.standard_normal(m) * np.exp(-tt * 3.5) * 0.12, t, 1.0)
     peak = float(np.max(np.abs(buf))) or 1.0
     buf = buf / peak * 0.89 * float(a["volume"])
-    buf = buf[int(round(offset * sr)):]
+    if loop_head:  # seamless loop: video = [offset .. end] + [0 .. offset] of the same run
+        body_end = int(round(total_sim * sr))
+        buf = np.concatenate([buf[int(round(offset * sr)):body_end], buf[:int(round(offset * sr))]])
+    else:
+        buf = buf[int(round(offset * sr)):]
     pcm = (np.clip(buf, -1, 1) * 32767).astype("<i2")
     stereo = np.repeat(pcm[:, None], 2, axis=1)
     with wave.open(path, "wb") as w:

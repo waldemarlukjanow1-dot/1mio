@@ -19,7 +19,12 @@
 - Zuletzt gewünschter Bounce-Sound: `assets/sounds/rizz.mp3`.
 - **Song-Modus** (`audio.song` + `audio.song_note_mode`): jeder Bounce spielt genau den
   nächsten **Ton** des Songs (automatische Ton-Erkennung, ~0,19 s), ein Tod startet den Song neu.
-  Simulation dafür 1,35× schneller (`physics.time_scale`). `assets/sounds/elevator_music.mp3` (3:10) ist in ~4 Abschnitte
+  Simulation dafür 1,35× schneller (`physics.time_scale`).
+- **Referenz 4** (Bildschirmaufnahme 2026-11-29, `presets/elevator_loop.json`): Ballkurve in
+  Originalgeschwindigkeit (Schwerkraft gemessen 3,47 R/s², kein time_scale), eine Lücke unten links,
+  Spawn nahe (−0,21/−0,47) → hohe Bögen, Leben bis ~8 s; ~0,3 s Song pro Bounce;
+  Ablauf: Ausbruch → 1,2 s Zerfall → Neustart von vorn bis zum Einstiegsframe = nahtlose Schleife
+  (`video.loop_restart`). `assets/sounds/elevator_music.mp3` (3:10) ist in ~4 Abschnitte
   à ~47 s geteilt → je Video ein eigener `audio.song_start` (0.48 / 47.5 / 95 / 142.5).
   Musik von Kevin MacLeod (CC BY 4.0) → Credit-Zeile steht automatisch in der Beschreibung.
 - Nach jedem Render `python3 tools/qa.py <video>` ausführen und den Kontaktbogen ansehen.

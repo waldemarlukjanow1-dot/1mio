@@ -1,0 +1,33 @@
+{
+  "_reference": "Reference 4 (screen recording 2026-11-29): ball curve + flow of the rainbow-ring original. Normal speed (gravity 3.47 R/s^2 measured), one lower-left gap, ball 0.056 R, spawn near (-0.21,-0.47) -> tall arcs, ~6-8 s lives. Flow: escape -> ~1.2 s shatter -> restart from scratch up to the cut-in = seamless loop. Song note mode: ~0.3 s of the song per bounce (as measured in the reference audio).",
+  "video": { "tail_after_escape": 1.2, "loop_restart": true },
+  "physics": { "ball_radius": 0.056 },
+  "arena": { "gaps": [[130, 28]], "band_inner": 0.968 },
+  "style": {
+    "ring_mode": "duo", "duo_hues": [24, 38], "ring_sat": 0.62, "ring_val": 0.9,
+    "spike_mode": "alt", "spike_hues": [46, 300], "spike_sat": 0.45, "spike_val": 1.0,
+    "spike_style": "crystal",
+    "ball_mode": "glossy", "ball_glow": 0.55, "corpse_mode": "glossy",
+    "trails": false,
+    "fx_shockwave": true, "fx_corpse_flash": true, "fx_ring_flash": 0.4, "fx_comet_tail": 0.22,
+    "particles_death": 70, "particles_shatter": 1100
+  },
+  "colors": {
+    "ball_hues": [345, 15, 40, 70, 150, 185, 215, 250, 280, "white"],
+    "ball_sat": 0.8, "ball_val": 0.98
+  },
+  "audio": {
+    "song": "assets/sounds/elevator_music.mp3",
+    "song_start": 0.48, "song_section": 47.0,
+    "song_note_mode": true, "song_note_min": 0.28, "song_note_max": 0.42, "song_escape_notes": 10,
+    "caption_sound_tag": "#elevatormusic",
+    "credit": "Music: \"Local Forecast - Elevator\" by Kevin MacLeod (incompetech.com), CC BY 4.0"
+  },
+  "director": {
+    "seed": 141,
+    "spawn_x": [-0.27, -0.15], "spawn_y": [-0.50, -0.40],
+    "ramp": [0.95, 1.3, 1.8, 2.9, 4.6, 6.2, 7.0, 7.8],
+    "min_deaths": 6, "max_lifetime": 9.0, "min_bounces": 15,
+    "near_miss_weight": 1.0
+  }
+}

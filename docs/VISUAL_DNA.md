@@ -261,6 +261,15 @@ Neon-Palette (S 1.0). Optionale Effekte (`style.fx_*`, rein optisch):
   Leichen, Partikel, Effekte und Ton der Zeit davor werden im Hintergrund berechnet,
   der Ton läuft also ohne Bruch weiter. QA prüft Farben ab dem ersten sichtbaren Ball.
 
+### Referenz 4 – Bildschirmaufnahme (2026-11-29)
+Original im Regenbogen-Ring-Stil, mit Ton. Gemessen (Ausschnitt auf den Ring zugeschnitten,
+TikTok-UI ausgeblendet): Schwerkraft 3.47 R/s², Spawn (−0.21, −0.47), Ball 0.056 R, Scheitel nach
+jedem Abprall ≈ −0.51 R (Energie erhalten), Leben 6–8 s, ~0.3 s Musik pro Bounce, Tod = kurzer Knall.
+Ablauf: Ausbruch unten links → 1.2 s Zerfall → kompletter Neustart (roter Ball, erster Ball versetzt)
+→ die Aufnahme loopt. Umsetzung: `video.loop_restart` hängt den Anfang des eigenen Laufs bis zum
+Einstiegsframe an → letzter und erster Frame sind direkte Nachbarn (gemessen: Bilddifferenz wie
+zwischen zwei normalen Frames).
+
 ### Viralitäts-Hebel, die das System steuern kann (Hypothesen, keine Garantie)
 * **Beinahe-Ausbrüche**: Die Physik zählt Bälle, die in der Lückenöffnung waren
   und trotzdem sterben (`near_misses`). Mit `director.near_miss_weight` (z. B. 1.5)
