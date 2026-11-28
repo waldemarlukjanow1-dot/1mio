@@ -1,0 +1,23 @@
+{
+  "_reference": "Bubblegum: pastel pink->lilac flowing ring, mint/lavender crystal spikes, candy pastel balls, comet tail + corpse glow + ring flash. Meow sound, Ode to Joy.",
+  "video": { "tail_after_escape": 1.0 },
+  "arena": { "gaps": [[0, 26], [180, 26]] },
+  "style": {
+    "ring_mode": "duo", "duo_hues": [300, 340], "ring_sat": 0.45, "ring_val": 1.0,
+    "spike_mode": "alt", "spike_hues": [150, 258], "spike_sat": 0.5, "spike_val": 1.0,
+    "spike_style": "crystal",
+    "ball_mode": "glossy", "ball_glow": 0.55, "corpse_mode": "glossy",
+    "trails": false,
+    "fx_corpse_flash": true, "fx_ring_flash": 0.5, "fx_comet_tail": 0.25,
+    "particles_death": 80
+  },
+  "colors": {
+    "ball_hues": [355, 20, 48, 80, 125, 178, 205, 240, 280, "white"],
+    "ball_sat": 0.62, "ball_val": 1.0
+  },
+  "audio": {
+    "melody": "ode_to_joy", "bounce_sample": "assets/sounds/deep_meow.mp3",
+    "bounce_sample_mode": "pitched", "pitch_range": 7, "note_on": ["bounce"], "caption_sound_tag": "#meow"
+  },
+  "director": { "seed": 99, "near_miss_weight": 1.5 }
+}

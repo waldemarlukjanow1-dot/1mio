@@ -1,0 +1,22 @@
+{
+  "_reference": "Prism: rotating rainbow ring with faceted per-spike rainbow crystal teeth, glossy deep-tone balls, persistent trails + shockwaves + corpse glow. Fahh sound, Fuer Elise.",
+  "video": { "tail_after_escape": 1.0 },
+  "arena": { "gaps": [[0, 26], [180, 26]] },
+  "style": {
+    "ring_mode": "rainbow", "ring_hue0": 200, "ring_sat": 0.7, "ring_val": 1.0,
+    "spike_mode": "per_slot", "spike_style": "crystal",
+    "ball_mode": "glossy", "ball_glow": 0.5, "corpse_mode": "glossy",
+    "trails": true, "trail_sat": 0.4, "trail_width": 0.009,
+    "fx_shockwave": true, "fx_corpse_flash": true,
+    "particles_death": 70
+  },
+  "colors": {
+    "ball_hues": [5, 26, 46, 115, 160, 200, 230, 268, 318, "white"],
+    "ball_sat": 1.0, "ball_val": 0.88
+  },
+  "audio": {
+    "melody": "fur_elise", "bounce_sample": "assets/sounds/fahh.mp3",
+    "bounce_sample_mode": "pitched", "pitch_range": 5, "note_on": ["bounce"], "caption_sound_tag": "#fahh"
+  },
+  "director": { "seed": 111, "near_miss_weight": 1.5 }
+}

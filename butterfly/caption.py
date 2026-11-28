@@ -31,6 +31,9 @@ LOOKS = {
     "fahh_ember": "ember colours",
     "rizz_toxic": "toxic colours",
     "frost_bite": "frost colours",
+    "rizz_goldrush": "gold rush colours",
+    "meow_bubblegum": "bubblegum colours",
+    "fahh_prism": "prism colours",
 }
 
 HOOKS = [

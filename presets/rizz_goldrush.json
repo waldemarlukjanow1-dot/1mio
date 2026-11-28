@@ -1,0 +1,22 @@
+{
+  "_reference": "Goldrush: white-gold flowing ring, classic sharp teal spikes, persistent pastel trails + bounce shockwaves, jewel ball palette. RIZZ sound, Mountain King.",
+  "video": { "tail_after_escape": 1.0 },
+  "arena": { "gaps": [[0, 26], [180, 26]] },
+  "style": {
+    "ring_mode": "duo", "duo_hues": [40, 54], "ring_sat": 0.55, "ring_val": 1.0,
+    "spike_mode": "alt", "spike_hues": [172, 184], "spike_sat": 0.75, "spike_val": 0.95,
+    "ball_mode": "glossy", "ball_glow": 0.55, "corpse_mode": "glossy",
+    "trails": true, "trail_sat": 0.3,
+    "fx_shockwave": true, "fx_ring_flash": 0.45,
+    "particles_death": 70
+  },
+  "colors": {
+    "ball_hues": [350, 12, 32, 100, 150, 190, 225, 258, 290, "white"],
+    "ball_sat": 0.95, "ball_val": 0.95
+  },
+  "audio": {
+    "melody": "mountain_king", "bounce_sample": "assets/sounds/rizz.mp3",
+    "bounce_sample_mode": "pitched", "pitch_range": 5, "note_on": ["bounce"], "caption_sound_tag": "#rizz"
+  },
+  "director": { "seed": 88, "near_miss_weight": 1.5 }
+}
