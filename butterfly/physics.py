@@ -126,8 +126,9 @@ def simulate(cfg: dict, arena: Arena, spawn: tuple, max_time: float | None = Non
     ph, vid = cfg["physics"], cfg["video"]
     fps, sub = int(vid["fps"]), int(vid["substeps"])
     dt = 1.0 / (fps * sub)
-    g, rb, e = ph["gravity"], ph["ball_radius"], ph["restitution"]
-    vmax = ph["max_speed"]
+    ts = float(ph.get("time_scale", 1.0))   # >1 = whole simulation plays faster (same paths)
+    g, rb, e = ph["gravity"] * ts * ts, ph["ball_radius"], ph["restitution"]
+    vmax = ph["max_speed"] * ts
     max_time = max_time or vid["max_duration"]
     tail = vid["tail_after_escape"]
 
@@ -137,7 +138,7 @@ def simulate(cfg: dict, arena: Arena, spawn: tuple, max_time: float | None = Non
     x = spawn[0] + ph["first_ball_offset"] * rb
     y = spawn[1]
     vx = vy = 0.0
-    hold = ph["start_hold"]
+    hold = ph["start_hold"] / ts
     alive = True
     escaped = False
     dead_wait = 0.0

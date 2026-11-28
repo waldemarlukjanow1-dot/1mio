@@ -93,6 +93,24 @@ def load_song(path: str, sr: int, start: float, length: float) -> np.ndarray:
     return x / (np.max(np.abs(x)) or 1.0)
 
 
+def detect_onsets(x: np.ndarray, sr: int, min_gap: float = 0.09) -> np.ndarray:
+    """Note starts via spectral flux (no extra dependencies). Returns sample indices."""
+    hop, win = 256, 1024
+    n = 1 + max(0, (len(x) - win) // hop)
+    frames = np.lib.stride_tricks.sliding_window_view(x, win)[::hop][:n] * np.hanning(win)
+    mag = np.log1p(np.abs(np.fft.rfft(frames, axis=1)) * 10)
+    flux = np.maximum(0, np.diff(mag, axis=0)).sum(1)
+    flux = np.convolve(flux, np.ones(3) / 3, mode="same")
+    thr = np.convolve(flux, np.ones(31) / 31, mode="same") * 1.25 + 1e-9
+    peaks, last = [], -10 ** 9
+    gap = int(min_gap * sr / hop)
+    for i in range(1, len(flux) - 1):
+        if flux[i] > thr[i] and flux[i] >= flux[i - 1] and flux[i] >= flux[i + 1] and i - last >= gap:
+            peaks.append(i)
+            last = i
+    return np.array([0] + [(p + 1) * hop for p in peaks if (p + 1) * hop > 0.05 * sr], dtype=int)
+
+
 def song_track(cfg: dict, sim, buf: np.ndarray, sr: int) -> dict:
     """SONG MODE: every bounce plays the next piece of the song, continuing exactly
     where the previous bounce stopped. When a ball dies the song jumps back to the
@@ -107,6 +125,33 @@ def song_track(cfg: dict, sim, buf: np.ndarray, sr: int) -> dict:
     cursor = 0          # samples into the section
     pieces = 0
     furthest = 0
+    if a.get("song_note_mode"):
+        # NOTE MODE: one bounce = exactly one note of the song (onset -> next onset)
+        on = detect_onsets(song, sr)
+        nmax = int(float(a.get("song_note_max", 0.28)) * sr)
+        nf = int(0.008 * sr)
+        k = 0
+        for kind, t, idx, x, y, extra in sim.events:
+            if kind == "bounce" or kind == "escape":
+                cnt = 1 if kind == "bounce" else int(a.get("song_escape_notes", 10))
+                i0 = int(t * sr)
+                for _ in range(cnt):
+                    s0 = on[k % len(on)]
+                    s1 = on[k + 1] if k + 1 < len(on) else s0 + nmax
+                    piece = song[s0: s0 + min(nmax, s1 - s0)].copy()
+                    if len(piece) > 2 * nf:
+                        piece[:nf] *= np.linspace(0, 1, nf)
+                        piece[-nf * 3:] *= np.linspace(1, 0, nf * 3)
+                        j = min(len(buf), i0 + len(piece))
+                        if i0 < len(buf):
+                            buf[i0:j] += piece[: j - i0]
+                        i0 += len(piece)
+                    k += 1
+                pieces += 1
+                furthest = max(furthest, k)
+            elif kind == "death":
+                k = 0  # new attempt -> song starts again from its first note
+        return {"pieces": pieces, "furthest_note": furthest, "notes_in_song": int(len(on))}
 
     def play(t, length_s, gain=1.0):
         nonlocal cursor

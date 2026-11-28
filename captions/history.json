@@ -128,5 +128,18 @@
       "#simulation"
     ],
     "melody": ""
+  },
+  {
+    "video": "elevator_lounge_notes_preview15.mp4",
+    "hook": "It took {escape} seconds and {deaths} failed attempts.",
+    "description": "It took 36 seconds and 10 failed attempts. New look (lounge colours), same butterfly effect. Which colour should win next time?",
+    "hashtags": [
+      "#bouncingball",
+      "#satisfying",
+      "#elevatormusic",
+      "#mesmerizing",
+      "#music"
+    ],
+    "melody": ""
   }
 ]
