@@ -37,6 +37,7 @@ LOOKS = {
     "fahh_prism": "prism colours",
     "elevator_lounge": "lounge colours",
     "elevator_loop": "lounge colours",
+    "feelgood_prism": "colour-cycling ring",
 }
 
 HOOKS = [
@@ -76,6 +77,7 @@ CTAS = [
     "Rate the escape from 1 to 10 👇",
 ]
 
+CLASSICAL_TAGS = {"#pianomusic", "#classicalmusic"}  # only fit the built-in piano melodies
 CORE_TAGS = ["#butterflyeffect", "#satisfying", "#physics", "#bouncingball", "#oddlysatisfying"]
 EXTRA_TAGS = ["#simulation", "#physicssimulation", "#satisfyingvideo", "#chaos", "#chaostheory",
               "#fyp", "#foryou", "#viral", "#music", "#pianomusic", "#classicalmusic",
@@ -115,8 +117,9 @@ def _make_caption(report: dict, melody: str, video_name: str, sound_tag: str | N
         hooks = [h for h in HOOKS if h not in used_hooks] or HOOKS
         hook = rng.choice(hooks)
         text = " ".join(s.format(**facts) for s in (hook, rng.choice(MIDDLES), rng.choice(CTAS)))
-        tags = rng.sample(CORE_TAGS, 2) + rng.sample(EXTRA_TAGS, 2)
-        tags.append(MELODY_TAGS.get(melody, rng.choice(EXTRA_TAGS)))
+        extra = EXTRA_TAGS if melody else [t for t in EXTRA_TAGS if t not in CLASSICAL_TAGS]
+        tags = rng.sample(CORE_TAGS, 2) + rng.sample(extra, 2)
+        tags.append(MELODY_TAGS.get(melody, rng.choice(extra)))
         if sound_tag:  # the bounce sound is part of the hook -> always tag it
             tags[rng.randrange(2, 4)] = sound_tag
         if len(set(tags)) != 5:

@@ -1,0 +1,33 @@
+{
+  "_reference": "Reference-4 curve + loop flow. New look: full hue-cycling ring with white crystal spikes (alternating long/short), new ball palette, persistent pastel trails + shockwaves + corpse glow. Song note mode with Syn Cole - Feel Good from 0:46.",
+  "video": { "tail_after_escape": 1.2, "loop_restart": true },
+  "physics": { "ball_radius": 0.056 },
+  "arena": { "gaps": [[130, 28]], "band_inner": 0.968, "spike_tip": 0.845, "spike_tip_alt": 0.88, "spike_base_frac": 0.8 },
+  "style": {
+    "ring_mode": "cycle", "ring_hue0": 200, "ring_sat": 0.7, "ring_val": 1.0,
+    "spike_mode": "alt", "spike_hues": [0, 0], "spike_sat": 0.0, "spike_val": 1.0,
+    "spike_style": "crystal",
+    "ball_mode": "glossy", "ball_glow": 0.55, "corpse_mode": "glossy",
+    "trails": true, "trail_sat": 0.35, "trail_width": 0.0095,
+    "fx_shockwave": true, "fx_corpse_flash": true, "fx_ring_flash": 0.4,
+    "particles_death": 70, "particles_shatter": 1100
+  },
+  "colors": {
+    "ball_hues": [10, 32, 55, 95, 165, 195, 225, 265, 300, "white"],
+    "ball_sat": 0.85, "ball_val": 1.0
+  },
+  "audio": {
+    "song": "assets/sounds/syn_cole_feel_good.mp3",
+    "song_start": 46.0, "song_section": 47.0,
+    "song_note_mode": true, "song_note_min": 0.28, "song_note_max": 0.42, "song_escape_notes": 12,
+    "caption_sound_tag": "#ncs",
+    "credit": "Music: Syn Cole - Feel Good [NCS Release]. Music provided by NoCopyrightSounds."
+  },
+  "director": {
+    "seed": 151,
+    "spawn_x": [-0.27, -0.15], "spawn_y": [-0.50, -0.40],
+    "ramp": [0.95, 1.3, 1.8, 2.9, 4.6, 6.2, 7.0, 7.8],
+    "min_deaths": 6, "max_lifetime": 9.0, "min_bounces": 15,
+    "near_miss_weight": 1.0
+  }
+}
