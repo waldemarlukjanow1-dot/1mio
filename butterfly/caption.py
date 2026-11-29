@@ -40,6 +40,7 @@ LOOKS = {
     "feelgood_prism": "colour-cycling ring",
     "feelgood_tones": "colour-cycling ring",
     "jupiter_orbit": "Jupiter colours",
+    "jupiter_neon": "neon spikes",
 }
 
 HOOKS = [

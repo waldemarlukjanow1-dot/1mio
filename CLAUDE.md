@@ -16,7 +16,7 @@
 - **Direkter Einstieg**: Das Video startet 0,15 s vor dem 3. Treffer (Bounce oder Tod),
   also so, wie `rizz_toxic_s66` bei 0:03 aussieht. Die Zeit davor wird nur im Hintergrund
   simuliert (`video.start_after_hits` = 2, `video.start_lead` = 0.15).
-- Zuletzt gewünschter Bounce-Sound: `assets/sounds/rizz.mp3`.
+- Zuletzt gewünschter Bounce-Sound: „Jupiter“-Stimme `assets/sounds/jupiter_voice.wav` (Stand 2026-11-29).
 - **Song-Modus** (`audio.song` + `audio.song_note_mode`): jeder Bounce spielt genau den
   nächsten **Ton** des Songs (automatische Ton-Erkennung, ~0,19 s), ein Tod startet den Song neu.
   Simulation dafür 1,35× schneller (`physics.time_scale`).

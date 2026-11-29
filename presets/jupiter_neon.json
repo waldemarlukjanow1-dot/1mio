@@ -1,0 +1,102 @@
+{
+  "_reference": "Jupiter voice again, new look: clean white ring with alternating neon-pink / electric-cyan crystal spikes, fresh ball palette, persistent pastel trails + shockwaves + corpse glow. Reference-4 curve + seamless loop.",
+  "video": {
+    "tail_after_escape": 1.2,
+    "loop_restart": true
+  },
+  "physics": {
+    "ball_radius": 0.056
+  },
+  "arena": {
+    "gaps": [
+      [
+        130,
+        28
+      ]
+    ],
+    "band_inner": 0.968
+  },
+  "style": {
+    "ring_mode": "white",
+    "duo_hues": [
+      16,
+      42
+    ],
+    "ring_sat": 0.5,
+    "ring_val": 0.96,
+    "spike_mode": "alt",
+    "spike_hues": [
+      328,
+      188
+    ],
+    "spike_sat": 0.75,
+    "spike_val": 1.0,
+    "spike_style": "crystal",
+    "ball_mode": "glossy",
+    "ball_glow": 0.55,
+    "corpse_mode": "glossy",
+    "trails": true,
+    "fx_shockwave": true,
+    "fx_corpse_flash": true,
+    "fx_ring_flash": 0.0,
+    "fx_comet_tail": 0,
+    "particles_death": 70,
+    "particles_shatter": 1100,
+    "trail_sat": 0.35,
+    "trail_width": 0.0095
+  },
+  "colors": {
+    "ball_hues": [
+      5,
+      28,
+      50,
+      75,
+      120,
+      170,
+      200,
+      245,
+      290,
+      "white"
+    ],
+    "ball_sat": 0.88,
+    "ball_val": 1.0
+  },
+  "text": {
+    "bottom": "How many Jupiters?"
+  },
+  "audio": {
+    "bounce_sample": "assets/sounds/jupiter_voice.wav",
+    "bounce_sample_mode": "plain",
+    "bounce_sample_cut": false,
+    "note_on": [
+      "bounce"
+    ],
+    "caption_sound_tag": "#jupiter",
+    "caption_music": false
+  },
+  "director": {
+    "seed": 171,
+    "spawn_x": [
+      -0.27,
+      -0.15
+    ],
+    "spawn_y": [
+      -0.5,
+      -0.4
+    ],
+    "ramp": [
+      0.95,
+      1.3,
+      1.8,
+      2.9,
+      4.6,
+      6.2,
+      7.0,
+      7.8
+    ],
+    "min_deaths": 6,
+    "max_lifetime": 9.0,
+    "min_bounces": 15,
+    "near_miss_weight": 1.0
+  }
+}
