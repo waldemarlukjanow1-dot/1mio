@@ -107,8 +107,9 @@ def run(cfg: dict, out_path: str | Path, verbose: bool = True, max_frames: int |
     if caption and max_frames is None:  # only finished videos get a (never repeating) post caption
         au = cfg["audio"]
         snd = au.get("caption_sound_tag") if au["enabled"] and au.get("bounce_sample") else None
-        snd = snd or (au.get("caption_sound_tag") if au["enabled"] and au.get("song") else None)
-        cap = make_caption(report, au["melody"] if au["enabled"] and not au.get("song") else "", out_path.name, snd)
+        own_music = bool(au.get("song") or au.get("melody_source"))  # not a built-in piano melody
+        snd = snd or (au.get("caption_sound_tag") if au["enabled"] and own_music else None)
+        cap = make_caption(report, au["melody"] if au["enabled"] and not own_music else "", out_path.name, snd)
         if au.get("credit"):
             cap["credit"] = au["credit"]   # licence attribution (e.g. CC BY music)
         report["caption"] = cap

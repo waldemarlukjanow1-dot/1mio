@@ -111,6 +111,37 @@ def detect_onsets(x: np.ndarray, sr: int, min_gap: float = 0.09) -> np.ndarray:
     return np.array([0] + [(p + 1) * hop for p in peaks if (p + 1) * hop > 0.05 * sr], dtype=int)
 
 
+def extract_melody(path: str, start: float, length: float, lo: int = 57, hi: int = 89,
+                   min_conf: float = 1.5) -> list:
+    """Lead melody of a song section as MIDI notes, one per detected note onset.
+    Harmonic-summation pitch salience on a 4096-pt spectrum right after each onset
+    (no extra dependencies). Verified on Syn Cole - Feel Good @0:46: all notes fall
+    in C minor and the 2-bar hook repeats every ~3.9 s."""
+    sr = 22050
+    x = load_song(path, sr, start, length)
+    on = detect_onsets(x, sr, min_gap=0.11)
+    N = 4096
+    cands = np.arange(lo, hi + 1)
+    notes = []
+    for o in on:
+        seg = x[o + int(0.02 * sr): o + int(0.02 * sr) + N]
+        if len(seg) < N:
+            break
+        S = np.abs(np.fft.rfft(seg * np.hanning(N)))
+        S = np.log1p(S / (S.mean() + 1e-9))
+        sal = np.zeros(len(cands))
+        for ci, m in enumerate(cands):
+            f0 = 440 * 2 ** ((m - 69) / 12)
+            for h in range(1, 6):
+                k = int(round(f0 * h * N / sr))
+                if k + 1 < len(S):
+                    sal[ci] += S[max(0, k - 1):k + 2].max() * 0.8 ** (h - 1)
+        i = int(np.argmax(sal))
+        if sal[i] / (np.median(sal) + 1e-9) >= min_conf:
+            notes.append(int(cands[i]))
+    return notes
+
+
 def song_track(cfg: dict, sim, buf: np.ndarray, sr: int) -> dict:
     """SONG MODE: every bounce plays the next piece of the song, continuing exactly
     where the previous bounce stopped. When a ball dies the song jumps back to the
@@ -195,7 +226,12 @@ def build_soundtrack(cfg: dict, sim, duration: float, path: str, offset: float =
     rng = np.random.default_rng(cfg["director"]["seed"])
     n = int(math.ceil((max(duration + offset, total_sim) + 0.5) * sr))
     buf = np.zeros(n, dtype=np.float64)
-    mel = MELODIES[a["melody"]]
+    ms = a.get("melody_source")
+    if ms:  # melody transcribed from a song file, played as single clean tones
+        mel = [m + int(ms.get("octave_shift", 0)) for m in
+               extract_melody(ms["file"], float(ms.get("start", 0)), float(ms.get("length", 30)))]
+    else:
+        mel = MELODIES[a["melody"]]
     k = 0
     notes = 0
     song_info = song_track(cfg, sim, buf, sr) if a.get("song") else None
@@ -232,6 +268,8 @@ def build_soundtrack(cfg: dict, sim, duration: float, path: str, offset: float =
             if kind == "death":
                 put(pop(sr, rng), t, 0.25)
             continue
+        if kind == "death" and a.get("melody_reset_on_death"):
+            k = 0  # new attempt -> melody starts again from its first note
         if kind in a["note_on"]:
             note = mel[k % len(mel)]
             k += 1

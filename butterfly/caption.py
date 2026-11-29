@@ -38,6 +38,7 @@ LOOKS = {
     "elevator_lounge": "lounge colours",
     "elevator_loop": "lounge colours",
     "feelgood_prism": "colour-cycling ring",
+    "feelgood_tones": "colour-cycling ring",
 }
 
 HOOKS = [

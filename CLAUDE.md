@@ -27,4 +27,7 @@
   (`video.loop_restart`). `assets/sounds/elevator_music.mp3` (3:10) ist in ~4 Abschnitte
   à ~47 s geteilt → je Video ein eigener `audio.song_start` (0.48 / 47.5 / 95 / 142.5).
   Musik von Kevin MacLeod (CC BY 4.0) → Credit-Zeile steht automatisch in der Beschreibung.
+- **Ein-Ton-Variante** (`audio.melody_source`, z. B. `presets/feelgood_tones.json`): die Lead-Melodie
+  wird automatisch aus dem Song transkribiert, jeder Bounce spielt EINEN klaren Ton davon,
+  ein Tod startet die Melodie neu (`audio.melody_reset_on_death`).
 - Nach jedem Render `python3 tools/qa.py <video>` ausführen und den Kontaktbogen ansehen.
