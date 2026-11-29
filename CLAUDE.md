@@ -34,4 +34,7 @@
   CC0) bei jedem Bounce, Originalhöhe (`bounce_sample_mode: plain`), nie abgeschnitten
   (`bounce_sample_cut: false`), Beschreibung ohne Musik-Sätze (`caption_music: false`).
   Herkunft/Lizenz aller Sounds: `assets/sounds/README.md`.
+- **Format 2 „Escape the Rings“** (Test 2026-11-29, 15-s-Tests): `render_rings.py` + `butterfly/rings.py`,
+  Presets `rings_solo` / `rings_duel` / `rings_grow`, Doku `docs/RINGS_FORMAT.md`.
+  `tools/qa.py` ist für Format 1 – Ring-Videos per Kontaktbogen + ffprobe prüfen.
 - Nach jedem Render `python3 tools/qa.py <video>` ausführen und den Kontaktbogen ansehen.

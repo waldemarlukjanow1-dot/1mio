@@ -1,0 +1,30 @@
+{
+  "_reference": "ESCAPE THE RINGS test 1 - solo: one ball, 14 counter-rotating rainbow rings, Fuer Elise one note per bounce.",
+  "rings": {
+    "count": 12
+  },
+  "ball": {
+    "count": 1,
+    "hues": [
+      48
+    ],
+    "sat": 0.2,
+    "val": 1.0,
+    "names": [
+      "the ball"
+    ]
+  },
+  "style": {
+    "ring_hue0": 330,
+    "ring_hue_step": 24,
+    "title": "Can the ball escape?",
+    "bottom": "Guess the song",
+    "end_text": "ESCAPED!"
+  },
+  "audio": {
+    "melody": "fur_elise"
+  },
+  "director": {
+    "seed": 1
+  }
+}

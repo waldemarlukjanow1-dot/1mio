@@ -1,0 +1,37 @@
+{
+  "_reference": "ESCAPE THE RINGS test 2 - duel: red vs blue in the same rings, first to break the last ring wins. Blue plays the melody an octave lower.",
+  "rings": {
+    "count": 12,
+    "r_inner": 0.26,
+    "gap_deg": 70,
+    "gap_deg_outer": 60
+  },
+  "ball": {
+    "count": 2,
+    "radius": 0.036,
+    "hues": [
+      356,
+      214
+    ],
+    "sat": 0.85,
+    "val": 1.0,
+    "names": [
+      "RED",
+      "BLUE"
+    ]
+  },
+  "style": {
+    "ring_hue0": 270,
+    "ring_hue_step": 9,
+    "ring_sat": 0.35,
+    "title": "RED vs BLUE",
+    "bottom": "Who wins? Comment now",
+    "end_text": "{winner} WINS!"
+  },
+  "audio": {
+    "melody": "mountain_king"
+  },
+  "director": {
+    "seed": 2
+  }
+}

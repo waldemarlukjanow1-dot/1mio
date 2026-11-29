@@ -41,6 +41,12 @@ Ausbruch, Anzahl Noten) + `_caption.txt` (Post-Beschreibung mit 5 Hashtags, nie
 wiederholt – Verlauf in `captions/history.json`). Das MP4 wird erst nach erfolgreichem Encoding an seinen
 Platz verschoben – es entstehen keine halben Dateien.
 
+## Format 2: Escape the Rings
+```bash
+python3 render_rings.py rings_solo rings_duel rings_grow
+```
+Siehe [docs/RINGS_FORMAT.md](docs/RINGS_FORMAT.md).
+
 ## Qualitätskontrolle
 ```bash
 python3 tools/qa.py output/*.mp4          # PASS/FAIL je Check + Kontaktbogen *_sheet.png

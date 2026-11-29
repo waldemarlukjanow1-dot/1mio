@@ -96,39 +96,43 @@ def _load():
 
 
 def make_caption(report: dict, melody: str, video_name: str, sound_tag: str | None = None,
-                 music: bool = True) -> dict:
+                 music: bool = True, pools: dict | None = None) -> dict:
     """Thread/process safe: parallel renders lock the history while picking."""
     HISTORY.parent.mkdir(parents=True, exist_ok=True)
     with open(HISTORY.with_suffix(".lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        return _make_caption(report, melody, video_name, sound_tag, music)
+        return _make_caption(report, melody, video_name, sound_tag, music, pools)
 
 
 def _make_caption(report: dict, melody: str, video_name: str, sound_tag: str | None = None,
-                  music: bool = True) -> dict:
+                  music: bool = True, pools: dict | None = None) -> dict:
+    """pools: optional template set of another video format (hooks/middles/ctas/core_tags/extra_tags)."""
+    P = pools or {}
     hist = _load()
     used_text = {h["description"] for h in hist}
     used_tags = {tuple(sorted(h["hashtags"])) for h in hist}
-    used_hooks = {h.get("hook") for h in hist[-len(HOOKS) + 1:]}  # rotate hooks before reusing
+    used_hooks = {h.get("hook") for h in hist[-len(P.get("hooks", HOOKS)) + 1:]}  # rotate hooks before reusing
     deaths = len(report.get("deaths", []))
     facts = {
         "deaths": deaths,
         "balls": deaths + 1,
         "escape": int(round(report.get("escape_time_video") or report.get("escape_time") or report.get("duration", 0))),
         "look": LOOKS.get(report.get("preset"), "new look"),
+        **report.get("facts", {}),
     }
     rng = random.Random(f"{video_name}-{len(hist)}")
     musical = ("note", "music", "melody", "song")
     pool = (lambda lst: lst) if music else (lambda lst: [x for x in lst if not any(w in x.lower() for w in musical)])
-    hooks_all, middles, ctas = pool(HOOKS), pool(MIDDLES), pool(CTAS)
+    hooks_all, middles, ctas = pool(P.get("hooks", HOOKS)), pool(P.get("middles", MIDDLES)), pool(P.get("ctas", CTAS))
+    core_tags, extra_tags = P.get("core_tags", CORE_TAGS), P.get("extra_tags", EXTRA_TAGS)
     for _ in range(500):
         hooks = [h for h in hooks_all if h not in used_hooks] or hooks_all
         hook = rng.choice(hooks)
         text = " ".join(s.format(**facts) for s in (hook, rng.choice(middles), rng.choice(ctas)))
-        extra = EXTRA_TAGS if melody else [t for t in EXTRA_TAGS if t not in CLASSICAL_TAGS]
+        extra = extra_tags if melody else [t for t in extra_tags if t not in CLASSICAL_TAGS]
         if not music:
             extra = [t for t in extra if t not in {"#music", "#pianomusic", "#classicalmusic"}]
-        tags = rng.sample(CORE_TAGS, 2) + rng.sample(extra, 2)
+        tags = rng.sample(core_tags, 2) + rng.sample(extra, 2)
         tags.append(MELODY_TAGS.get(melody, rng.choice(extra)))
         if sound_tag:  # the bounce sound is part of the hook -> always tag it
             tags[rng.randrange(2, 4)] = sound_tag

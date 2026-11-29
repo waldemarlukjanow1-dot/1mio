@@ -206,5 +206,44 @@
       "#science"
     ],
     "melody": ""
+  },
+  {
+    "video": "rings_duel_s2.mp4",
+    "hook": "{rings} spinning rings. One way out.",
+    "description": "12 spinning rings. One way out. Pure physics, zero luck. How many rings did you count?",
+    "hashtags": [
+      "#oddlysatisfying",
+      "#simulation",
+      "#music",
+      "#viral",
+      "#hallofthemountainking"
+    ],
+    "melody": "In the Hall of the Mountain King"
+  },
+  {
+    "video": "rings_solo_s1.mp4",
+    "hook": "Can one tiny ball break all {rings} rings?",
+    "description": "Can one tiny ball break all 12 rings? Every bounce plays the next note. Comment the song name.",
+    "hashtags": [
+      "#satisfying",
+      "#physics",
+      "#fyp",
+      "#rings",
+      "#furelise"
+    ],
+    "melody": "Für Elise"
+  },
+  {
+    "video": "rings_grow_s3.mp4",
+    "hook": "Every bounce makes the gaps harder.",
+    "description": "Every bounce makes the gaps harder. No edits, just physics. How many rings did you count?",
+    "hashtags": [
+      "#satisfying",
+      "#simulation",
+      "#ncs",
+      "#fyp",
+      "#mesmerizing"
+    ],
+    "melody": ""
   }
 ]
