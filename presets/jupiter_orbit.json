@@ -1,0 +1,33 @@
+{
+  "_reference": "Jupiter theme: cream->rust banded ring like the planet, icy-blue/rust crystal spikes, planet-tone ball palette, shockwaves + corpse glow + comet tail. Every bounce: a voice says 'Jupiter' (Piper TTS, CC0 voice, original pitch, never cut). Reference-4 curve + seamless loop.",
+  "video": { "tail_after_escape": 1.2, "loop_restart": true },
+  "physics": { "ball_radius": 0.056 },
+  "arena": { "gaps": [[130, 28]], "band_inner": 0.968 },
+  "style": {
+    "ring_mode": "duo", "duo_hues": [16, 42], "ring_sat": 0.5, "ring_val": 0.96,
+    "spike_mode": "alt", "spike_hues": [200, 12], "spike_sat": 0.55, "spike_val": 1.0,
+    "spike_style": "crystal",
+    "ball_mode": "glossy", "ball_glow": 0.55, "corpse_mode": "glossy",
+    "trails": false,
+    "fx_shockwave": true, "fx_corpse_flash": true, "fx_ring_flash": 0.4, "fx_comet_tail": 0.22,
+    "particles_death": 70, "particles_shatter": 1100
+  },
+  "colors": {
+    "ball_hues": [0, 22, 45, 85, 140, 180, 205, 235, 275, "white"],
+    "ball_sat": 0.78, "ball_val": 1.0
+  },
+  "text": { "bottom": "How many Jupiters?" },
+  "audio": {
+    "bounce_sample": "assets/sounds/jupiter_voice.wav",
+    "bounce_sample_mode": "plain", "bounce_sample_cut": false,
+    "note_on": ["bounce"],
+    "caption_sound_tag": "#jupiter", "caption_music": false
+  },
+  "director": {
+    "seed": 161,
+    "spawn_x": [-0.27, -0.15], "spawn_y": [-0.50, -0.40],
+    "ramp": [0.95, 1.3, 1.8, 2.9, 4.6, 6.2, 7.0, 7.8],
+    "min_deaths": 6, "max_lifetime": 9.0, "min_bounces": 15,
+    "near_miss_weight": 1.0
+  }
+}

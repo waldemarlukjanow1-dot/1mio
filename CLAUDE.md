@@ -30,4 +30,8 @@
 - **Ein-Ton-Variante** (`audio.melody_source`, z. B. `presets/feelgood_tones.json`): die Lead-Melodie
   wird automatisch aus dem Song transkribiert, jeder Bounce spielt EINEN klaren Ton davon,
   ein Tod startet die Melodie neu (`audio.melody_reset_on_death`).
+- **Stimm-Sound** (`presets/jupiter_orbit.json`): „Jupiter“ (Piper TTS, Stimme `en_US-joe-medium`,
+  CC0) bei jedem Bounce, Originalhöhe (`bounce_sample_mode: plain`), nie abgeschnitten
+  (`bounce_sample_cut: false`), Beschreibung ohne Musik-Sätze (`caption_music: false`).
+  Herkunft/Lizenz aller Sounds: `assets/sounds/README.md`.
 - Nach jedem Render `python3 tools/qa.py <video>` ausführen und den Kontaktbogen ansehen.

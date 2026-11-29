@@ -248,7 +248,7 @@ def build_soundtrack(cfg: dict, sim, duration: float, path: str, offset: float =
             semis = max(-pr, min(pr, note - center))
         s = repitch(sample, semis).copy()
         nxt = next((b for b in bounce_t if b > t + 1e-6), None)
-        if nxt is not None:
+        if nxt is not None and a.get("bounce_sample_cut", True):  # voices: set False, word stays whole
             keep = int((nxt - t + 0.12) * sr)
             if keep < len(s):
                 f = min(keep, int(0.08 * sr))

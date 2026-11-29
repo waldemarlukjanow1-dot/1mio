@@ -39,6 +39,7 @@ LOOKS = {
     "elevator_loop": "lounge colours",
     "feelgood_prism": "colour-cycling ring",
     "feelgood_tones": "colour-cycling ring",
+    "jupiter_orbit": "Jupiter colours",
 }
 
 HOOKS = [
@@ -93,15 +94,17 @@ def _load():
         return []
 
 
-def make_caption(report: dict, melody: str, video_name: str, sound_tag: str | None = None) -> dict:
+def make_caption(report: dict, melody: str, video_name: str, sound_tag: str | None = None,
+                 music: bool = True) -> dict:
     """Thread/process safe: parallel renders lock the history while picking."""
     HISTORY.parent.mkdir(parents=True, exist_ok=True)
     with open(HISTORY.with_suffix(".lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        return _make_caption(report, melody, video_name, sound_tag)
+        return _make_caption(report, melody, video_name, sound_tag, music)
 
 
-def _make_caption(report: dict, melody: str, video_name: str, sound_tag: str | None = None) -> dict:
+def _make_caption(report: dict, melody: str, video_name: str, sound_tag: str | None = None,
+                  music: bool = True) -> dict:
     hist = _load()
     used_text = {h["description"] for h in hist}
     used_tags = {tuple(sorted(h["hashtags"])) for h in hist}
@@ -114,11 +117,16 @@ def _make_caption(report: dict, melody: str, video_name: str, sound_tag: str | N
         "look": LOOKS.get(report.get("preset"), "new look"),
     }
     rng = random.Random(f"{video_name}-{len(hist)}")
+    musical = ("note", "music", "melody", "song")
+    pool = (lambda lst: lst) if music else (lambda lst: [x for x in lst if not any(w in x.lower() for w in musical)])
+    hooks_all, middles, ctas = pool(HOOKS), pool(MIDDLES), pool(CTAS)
     for _ in range(500):
-        hooks = [h for h in HOOKS if h not in used_hooks] or HOOKS
+        hooks = [h for h in hooks_all if h not in used_hooks] or hooks_all
         hook = rng.choice(hooks)
-        text = " ".join(s.format(**facts) for s in (hook, rng.choice(MIDDLES), rng.choice(CTAS)))
+        text = " ".join(s.format(**facts) for s in (hook, rng.choice(middles), rng.choice(ctas)))
         extra = EXTRA_TAGS if melody else [t for t in EXTRA_TAGS if t not in CLASSICAL_TAGS]
+        if not music:
+            extra = [t for t in extra if t not in {"#music", "#pianomusic", "#classicalmusic"}]
         tags = rng.sample(CORE_TAGS, 2) + rng.sample(extra, 2)
         tags.append(MELODY_TAGS.get(melody, rng.choice(extra)))
         if sound_tag:  # the bounce sound is part of the hook -> always tag it
