@@ -1,0 +1,91 @@
+{
+  "_reference": "ESCAPE THE RINGS - full duel 'battle' (user feedback 2026-11-30 on rings_duel): slower balls, harp plucks (higher, with reverb), soft plop when a ring disappears, no counter / no bottom text, smaller coloured title, rings get harder outward (narrower gaps, faster spin), min 1.5 s between breaks, red/blue trade breaks, user's 'Surprise' sound for the winner. 38-45 s.",
+  "video": {
+    "duration": 46.0,
+    "tail": 4.4
+  },
+  "rings": {
+    "count": 9,
+    "r_inner": 0.3,
+    "gap_deg": 52,
+    "gap_deg_outer": 34,
+    "omega0": 0.8,
+    "omega_step": 0.12,
+    "gap_open_time": 1.5
+  },
+  "ball": {
+    "count": 2,
+    "radius": 0.036,
+    "speed": 1.8,
+    "gravity": 0.85,
+    "max_speed": 2.2,
+    "hues": [
+      356,
+      214
+    ],
+    "sat": 0.85,
+    "val": 1.0,
+    "names": [
+      "RED",
+      "BLUE"
+    ]
+  },
+  "style": {
+    "ring_hue0": 270,
+    "ring_hue_step": 9,
+    "ring_sat": 0.35,
+    "counter": false,
+    "bottom": "",
+    "title_parts": [
+      [
+        "RED",
+        "ball0"
+      ],
+      [
+        " vs ",
+        [
+          1,
+          1,
+          1,
+          0.85
+        ]
+      ],
+      [
+        "BLUE",
+        "ball1"
+      ]
+    ],
+    "title_y": 0.125,
+    "title_size": 0.045,
+    "burst_breaker_colour": true,
+    "end_text": "{winner} WINS!"
+  },
+  "audio": {
+    "melody": "mountain_king",
+    "bounce_voice": "harp",
+    "octave_shift": 12,
+    "second_ball_octave": -5,
+    "break_sound": "plop",
+    "reverb": 0.3,
+    "winner_sound": "assets/sounds/winner_surprise.wav",
+    "winner_gain": 0.8,
+    "volume": 0.85
+  },
+  "director": {
+    "seed": 5,
+    "candidates": 1500,
+    "first_break": [
+      1.2,
+      4.5
+    ],
+    "free_at": [
+      33.8,
+      40.5
+    ],
+    "max_gap": 7.0,
+    "min_gap": 1.5,
+    "switch_weight": 0.8,
+    "require_both": true,
+    "late_lead_change": true
+  }
+}

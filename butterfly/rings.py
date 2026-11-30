@@ -38,7 +38,7 @@ DEFAULTS = {
     "video": {"width": 1080, "height": 1920, "fps": 60, "substeps": 8, "crf": 17, "preset": "medium",
               "duration": 15.0, "tail": 1.4, "radius_frac": 0.44, "center_y_frac": 0.53},
     "rings": {"count": 12, "r_inner": 0.22, "gap_deg": 70.0, "gap_deg_outer": 60.0, "width": 0.016,
-              "omega0": 1.3, "omega_step": 0.1, "phase_step": 67.0},
+              "omega0": 1.3, "omega_step": 0.1, "phase_step": 67.0, "gap_open_time": 0.0},
     "ball": {"count": 1, "radius": 0.038, "speed": 3.0, "gravity": 1.2, "max_speed": 3.4,
              "grow_per_bounce": 0.0, "max_radius": 0.07, "hues": [0], "sat": 0.85, "val": 1.0,
              "names": ["THE BALL"]},
@@ -91,6 +91,8 @@ def simulate(cfg: dict, seed: int, record: bool = True) -> dict:
         off = (-0.05 + 0.1 * b) if bc["count"] > 1 else 0.0
         balls.append([off, -0.02, math.cos(a) * sp, math.sin(a) * sp, bc["radius"]])
     active = 0
+    t_act = 0.0                                   # when the current ring became the wall
+    open_time = float(rc.get("gap_open_time", 0.0))  # >0: a ring's gap only opens once it is the wall
     n = len(rings)
     events, frames = [], []
     t = 0.0
@@ -133,11 +135,13 @@ def simulate(cfg: dict, seed: int, record: bool = True) -> dict:
                     continue
                 ang = math.degrees(math.atan2(y, x))
                 rel = (ang - rot + 180.0) % 360.0 - 180.0
-                half = ring["gap"] / 2 - math.degrees(math.asin(min(1.0, rb / R)))
+                gap = ring["gap"] * (min(1.0, (t - t_act) / open_time) if open_time > 0 else 1.0)
+                half = gap / 2 - math.degrees(math.asin(min(1.0, rb / R)))
                 if abs(rel) < half or d >= R:
                     if d - rb > R + w / 2 or (d >= R and abs(rel) >= half):
                         events.append(("break", t, active, bi, x, y))
                         active += 1
+                        t_act = t
                         if active >= n:
                             free_t, winner = t, bi
                             events.append(("free", t, n, bi, x, y))
@@ -174,6 +178,8 @@ def evaluate(cfg: dict, res: dict):
     gaps = np.diff([0.0] + br)
     if gaps.max() > d["max_gap"]:
         why.append(f"gap {gaps.max():.1f}s")
+    if d.get("min_gap") and len(gaps) > 1 and gaps[1:].min() < d["min_gap"]:
+        why.append(f"quick double break {gaps[1:].min():.2f}s")   # every ring must be a fight
     bounces = sum(1 for e in res["events"] if e[0] == "bounce")
     # escalation: later rings take a bit longer (rank correlation of the intervals)
     trend = float(np.corrcoef(np.arange(len(gaps)), gaps)[0, 1]) if len(gaps) > 2 else 0.0
@@ -181,6 +187,13 @@ def evaluate(cfg: dict, res: dict):
     if cfg["ball"]["count"] == 2:  # a duel should stay close: both balls must have bounced a lot
         per = [sum(1 for e in res["events"] if e[0] == "bounce" and e[3] == b) for b in (0, 1)]
         score += min(per) * 0.1
+        who = [e[3] for e in res["events"] if e[0] == "break"]
+        switches = sum(1 for x, y in zip(who, who[1:]) if x != y)
+        score += switches * d.get("switch_weight", 0.0)                    # back-and-forth battle
+        if d.get("require_both") and len(set(who)) < 2:
+            why.append("one ball broke every ring")
+        if d.get("late_lead_change") and len(who) >= 3 and who[-1] == who[-2]:
+            score -= 2.0                                                    # last ring should be a swing
     if why:
         score -= 1000 + 100 * len(why)
     return score, why
@@ -220,6 +233,8 @@ class RingRenderer:
         self.tails = [[] for _ in range(int(self.bc["count"]))]
         self.counter_pop = 0.0
         self.end_t = None
+        self.t_act = [0.0] + [e[1] for e in res["events"] if e[0] == "break"]
+        self.open_time = float(cfg["rings"].get("gap_open_time", 0.0))
         self.ev_by_frame = {}
         for ev in res["events"]:
             self.ev_by_frame.setdefault(max(0, math.ceil(ev[1] * self.fps - 1e-9) - 1), []).append(ev)
@@ -245,6 +260,24 @@ class RingRenderer:
         c.set_source_rgba(*rgba)
         c.move_to((x if x is not None else self.W / 2) - e.width / 2 - e.x_bearing, y - e.height / 2 - e.y_bearing)
         c.show_text(s)
+
+    def title_parts(self, parts, y, size):
+        """Centred title built from coloured pieces, e.g. RED (red) vs (white) BLUE (blue)."""
+        c = self.ctx
+        c.select_font_face(self.st["font"], cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+        c.set_font_size(size)
+        widths = [c.text_extents(p[0]).x_advance for p in parts]
+        x = self.W / 2 - sum(widths) / 2
+        e = c.text_extents("".join(p[0] for p in parts))
+        for (txt, col), wdt in zip(parts, widths):
+            if col == "ball0" or col == "ball1":
+                rgb = mix(self.ball_color(int(col[-1])), WHITE, 0.15)
+                c.set_source_rgba(*rgb, 1)
+            else:
+                c.set_source_rgba(*col)
+            c.move_to(x, y - e.height / 2 - e.y_bearing)
+            c.show_text(txt)
+            x += wdt
 
     def burst_ring(self, ring, rot, col, n=220):
         r = ring["r"]
@@ -277,7 +310,10 @@ class RingRenderer:
             elif kind == "break":
                 ring = rings[ri]
                 rot = ring["phase"] + ring["omega"] * et
-                self.burst_ring(ring, rot, self.ring_color(ri, t))
+                col = self.ring_color(ri, t)
+                if self.st.get("burst_breaker_colour") and self.bc["count"] > 1:
+                    col = mix(self.ball_color(bi), col, 0.25)                # shows who cracked it
+                self.burst_ring(ring, rot, col)
                 self.flashes.append([ring["r"], 0.0, self.ring_color(ri, t)])
                 self.counter_pop = 1.0
             elif kind == "free":
@@ -311,8 +347,12 @@ class RingRenderer:
         for ri in range(fr["active"], len(rings)):
             ring = rings[ri]
             rot = ring["phase"] + ring["omega"] * t
-            a0 = math.radians(rot + ring["gap"] / 2)
-            a1 = math.radians(rot + 360 - ring["gap"] / 2)
+            gap = ring["gap"]
+            if self.open_time > 0:  # closed until it is the wall, then the door opens (same rule as the sim)
+                gap = 0.0 if ri > fr["active"] else ring["gap"] * min(1.0, (t - self.t_act[ri]) / self.open_time)
+                gap = max(gap, 0.0)
+            a0 = math.radians(rot + gap / 2)
+            a1 = math.radians(rot + 360 - gap / 2)
             col = self.ring_color(ri, t)
             alpha = 1.0 if ri == fr["active"] else self.st["inactive_alpha"]
             for width, al in ((lw * 3.2, 0.16 * alpha), (lw, alpha)):
@@ -370,7 +410,10 @@ class RingRenderer:
             c.fill()
         # texts
         W = self.W
-        if self.st["title"]:
+        if self.st.get("title_parts"):
+            self.title_parts(self.st["title_parts"], self.H * self.st.get("title_y", 0.12),
+                             W * self.st.get("title_size", 0.042))
+        elif self.st["title"]:
             self.text(self.st["title"], self.H * 0.105, W * 0.058, (1, 1, 1, 1))
         if self.st["counter"]:
             left = len(rings) - fr["active"]
@@ -389,6 +432,69 @@ class RingRenderer:
 
 
 # --------------------------------------------------------------------------- audio
+_HARP_CACHE: dict = {}
+
+
+def harp(freq: float, sr: int, dur: float = 2.2, bright: float = 0.55) -> np.ndarray:
+    """Plucked-string (Karplus-Strong) note: a short filtered noise burst circulating in a
+    tuned delay line with a gentle low-pass -> warm harp-like pluck. Cached per pitch."""
+    key = (round(freq, 2), sr, dur, bright)
+    if key in _HARP_CACHE:
+        return _HARP_CACHE[key]
+    n = int(dur * sr)
+    period = sr / freq
+    D = int(period)
+    frac = period - D
+    rng = np.random.default_rng(int(freq * 100))
+    burst = rng.uniform(-1, 1, D + 2)
+    # soften the excitation (finger pluck, not a hard pick)
+    for _ in range(2):
+        burst = 0.5 * (burst + np.roll(burst, 1))
+    burst -= burst.mean()                     # no DC in the excitation
+    y = np.zeros(n + D + 2)
+    y[:D + 2] = burst
+    t60 = 3.0 - 0.5 * np.log2(max(freq, 110) / 220)      # ~2 s at A5, shorter for high strings
+    decay = 10 ** (-3 / (max(0.5, t60) * freq))           # per period -> -60 dB after t60
+    a = 0.5 + 0.5 * bright
+    for t in range(D + 2, n + D + 2):
+        s0 = y[t - D] * (1 - frac) + y[t - D - 1] * frac
+        y[t] = decay * (a * s0 + (1 - a) * y[t - D - 1])
+    out = y[D + 2:]
+    from scipy.signal import lfilter
+    out = lfilter([1, -1], [1, -0.995], out)              # DC blocker
+    out *= np.minimum(1.0, np.arange(n) / (0.002 * sr))   # click-free onset
+    out[-int(0.05 * sr):] *= np.linspace(1, 0, int(0.05 * sr))
+    out /= np.max(np.abs(out)) or 1.0
+    _HARP_CACHE[key] = out
+    return out
+
+
+def plop(sr: int) -> np.ndarray:
+    """Soft 'plop' for a disappearing ring: short sine with a fast downward pitch glide."""
+    n = int(0.11 * sr)
+    t = np.arange(n) / sr
+    f = 150 + 520 * np.exp(-t * 55)
+    ph = 2 * np.pi * np.cumsum(f) / sr
+    env = np.minimum(1, t / 0.002) * np.exp(-t * 38)
+    return np.sin(ph) * env
+
+
+def reverb(x: np.ndarray, sr: int, mix_: float = 0.22) -> np.ndarray:
+    """Small Schroeder room (4 combs + 2 all-pass) - makes the plucks airy, not dry."""
+    from scipy.signal import lfilter
+    wet = np.zeros_like(x)
+    for ms, g in ((29.7, 0.78), (37.1, 0.76), (41.1, 0.74), (43.7, 0.72)):
+        d = int(sr * ms / 1000)
+        a = np.zeros(d + 1); a[0] = 1; a[d] = -g
+        wet += lfilter([1.0], a, x)
+    for ms, g in ((5.0, 0.7), (1.7, 0.7)):
+        d = int(sr * ms / 1000)
+        b = np.zeros(d + 1); b[0] = -g; b[d] = 1
+        a = np.zeros(d + 1); a[0] = 1; a[d] = -g
+        wet = lfilter(b, a, wet)
+    return x * (1 - mix_) + wet / 4 * mix_ * 2
+
+
 def soundtrack(cfg: dict, res: dict, duration: float, path: str) -> dict:
     a = cfg["audio"]
     sr = int(a["sample_rate"])
@@ -401,6 +507,8 @@ def soundtrack(cfg: dict, res: dict, duration: float, path: str) -> dict:
     else:
         mel = MELODIES[a["melody"]]
     rng = np.random.default_rng(res["seed"] % (2 ** 32))
+    voice = a.get("bounce_voice", "mallet")
+    shift = int(a.get("octave_shift", 0))
 
     def put(sig, t, gain):
         i = int(t * sr)
@@ -412,19 +520,33 @@ def soundtrack(cfg: dict, res: dict, duration: float, path: str) -> dict:
     for ev in res["events"]:
         kind, t, ri, bi = ev[0], ev[1], ev[2], ev[3]
         if kind == "bounce":
-            note = mel[k % len(mel)] + (a["second_ball_octave"] if bi == 1 else 0)
+            note = mel[k % len(mel)] + shift + (a["second_ball_octave"] if bi == 1 else 0)
             k += 1
-            put(tone(midi_hz(note), sr, 1.2), t, 0.55)
+            if voice == "harp":
+                put(harp(midi_hz(note), sr), t, 0.5)
+            else:
+                put(tone(midi_hz(note), sr, 1.2), t, 0.55)
         elif kind == "break":
-            root = mel[0] + 12
-            put(tone(midi_hz(root), sr, 1.0, 1.2), t, 0.35)
-            put(tone(midi_hz(root + 7), sr, 1.0, 1.2), t + 0.04, 0.3)
-            m = int(0.35 * sr)
-            put(rng.standard_normal(m) * np.exp(-np.arange(m) / sr * 14) * 0.08, t, 1.0)
+            if a.get("break_sound", "chime") == "plop":
+                put(plop(sr), t, 0.45)
+            else:
+                root = mel[0] + 12
+                put(tone(midi_hz(root), sr, 1.0, 1.2), t, 0.35)
+                put(tone(midi_hz(root + 7), sr, 1.0, 1.2), t + 0.04, 0.3)
+                m = int(0.35 * sr)
+                put(rng.standard_normal(m) * np.exp(-np.arange(m) / sr * 14) * 0.08, t, 1.0)
         elif kind == "free":
-            root = mel[0]
-            for j, iv in enumerate([0, 4, 7, 12, 16, 19, 24]):
-                put(tone(midi_hz(root - 12 + iv), sr, 2.0), t + j * 0.07, 0.5)
+            if a.get("winner_sound"):
+                from .audio import load_sample
+                win = load_sample(a["winner_sound"], sr, thresh_db=-50)
+                put(win, t, float(a.get("winner_gain", 0.9)))
+            else:
+                root = mel[0]
+                for j, iv in enumerate([0, 4, 7, 12, 16, 19, 24]):
+                    put(tone(midi_hz(root - 12 + iv), sr, 2.0), t + j * 0.07, 0.5)
+    if a.get("reverb", 0):
+        free_i = int((res["free_t"] or duration) * sr)
+        buf[:free_i] = reverb(buf[:free_i], sr, float(a["reverb"]))[:free_i]  # winner sound stays dry
     buf = buf / (np.max(np.abs(buf)) or 1.0) * 0.89 * a["volume"]
     pcm = (np.clip(buf, -1, 1) * 32767).astype("<i2")
     with wave.open(path, "wb") as w:

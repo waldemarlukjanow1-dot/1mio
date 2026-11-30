@@ -37,4 +37,6 @@
 - **Format 2 „Escape the Rings“** (Test 2026-11-29, 15-s-Tests): `render_rings.py` + `butterfly/rings.py`,
   Presets `rings_solo` / `rings_duel` / `rings_grow`, Doku `docs/RINGS_FORMAT.md`.
   `tools/qa.py` ist für Format 1 – Ring-Videos per Kontaktbogen + ffprobe prüfen.
+  **Favorit des Nutzers: Duell** → `presets/rings_battle.json` (38–45 s, Harfe, Plopp, Gewinner-Sound,
+  kein Zähler, kleiner farbiger Titel, Ringe öffnen sich nacheinander = spannendes Battle).
 - Nach jedem Render `python3 tools/qa.py <video>` ausführen und den Kontaktbogen ansehen.
