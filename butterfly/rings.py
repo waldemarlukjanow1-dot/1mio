@@ -29,7 +29,7 @@ from pathlib import Path
 import cairo
 import numpy as np
 
-from .audio import MELODIES, extract_melody, midi_hz, tone
+from .audio import MELODIES, extract_melody, midi_hz, repitch, tone
 from .caption import caption_text, make_caption
 from .config import ROOT, deep_merge
 from .render import WHITE, hsv, mix
@@ -47,6 +47,7 @@ DEFAULTS = {
               "title": "Can the ball escape?", "bottom": "", "counter": True,
               "end_text": "ESCAPED!", "font": "Inter"},
     "audio": {"enabled": True, "melody": "fur_elise", "melody_source": None, "sample_rate": 44100,
+              "pitch_range": 7,
               "second_ball_octave": -12, "volume": 0.85},
     "director": {"seed": 1, "candidates": 1200, "first_break": [0.3, 1.6], "free_at": [12.0, 13.7],
                  "max_gap": 3.2},
@@ -509,6 +510,11 @@ def soundtrack(cfg: dict, res: dict, duration: float, path: str) -> dict:
     rng = np.random.default_rng(res["seed"] % (2 ** 32))
     voice = a.get("bounce_voice", "mallet")
     shift = int(a.get("octave_shift", 0))
+    sample = None
+    if voice == "sample" or a.get("break_sound") == "sample":
+        from .audio import load_sample
+        sample = load_sample(a["bounce_sample"], sr, thresh_db=-45)
+    center = sorted(mel)[len(mel) // 2] + shift
 
     def put(sig, t, gain):
         i = int(t * sr)
@@ -524,11 +530,16 @@ def soundtrack(cfg: dict, res: dict, duration: float, path: str) -> dict:
             k += 1
             if voice == "harp":
                 put(harp(midi_hz(note), sr), t, 0.5)
+            elif voice == "sample":  # user sample, tuned to the melody note (sampler-style)
+                semis = max(-a["pitch_range"], min(a["pitch_range"], note - center))
+                put(repitch(sample, semis), t, 0.6)
             else:
                 put(tone(midi_hz(note), sr, 1.2), t, 0.55)
         elif kind == "break":
             if a.get("break_sound", "chime") == "plop":
                 put(plop(sr), t, 0.45)
+            elif a.get("break_sound") == "sample":    # same plop, an octave deeper = 'ring gone'
+                put(repitch(sample, -12), t, 0.7)
             else:
                 root = mel[0] + 12
                 put(tone(midi_hz(root), sr, 1.0, 1.2), t, 0.35)
@@ -573,9 +584,9 @@ CAPTION_POOLS = {
                    "#escape", "#rings", "#music", "#chaos"],
 }
 DUEL_LINES = {
-    "hooks": ["Red or blue: who breaks the last ring?", "{winner} took the last ring after {free} seconds.",
+    "hooks": ["{p0} or {p1}: who breaks the last ring?", "{winner} took the last ring after {free} seconds.",
               "Two balls, {rings} rings, one winner.", "Same rings, same start, only one wins."],
-    "ctas": ["Did you call the winner?", "Team red or team blue?", "Who were you rooting for?"],
+    "ctas": ["Did you call the winner?", "Team {p0} or team {p1}?", "Who were you rooting for?"],
 }
 GROW_LINES = {
     "hooks": ["It grows with every bounce.", "Bigger after every bounce. Will it still fit?",
@@ -630,9 +641,11 @@ def run(preset: str, out: str | None = None, verbose: bool = True) -> dict:
                 "render_seconds": round(time.time() - t0, 1)})
     names = cfg["ball"]["names"]
     rep["facts"] = {"rings": len(res["rings"]), "free": int(round(res["free_t"] or duration)),
-                    "winner": names[(res["winner"] or 0) % len(names)].title()}
+                    "winner": names[(res["winner"] or 0) % len(names)].title(),
+                    "p0": names[0].title(), "p1": names[-1].title()}
     if cfg["ball"]["count"] == 2:
         rep["facts"]["winner"] = names[(res["winner"] or 0) % len(names)].capitalize()
+        rep["facts"]["p0"], rep["facts"]["p1"] = names[0].capitalize(), names[1].capitalize()
     ms = cfg["audio"].get("melody_source")
     cap = make_caption(rep, "" if ms else cfg["audio"]["melody"], out_path.name,
                        cfg["audio"].get("caption_sound_tag"), pools=caption_pools(cfg))

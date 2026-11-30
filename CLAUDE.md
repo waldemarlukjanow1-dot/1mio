@@ -39,4 +39,6 @@
   `tools/qa.py` ist für Format 1 – Ring-Videos per Kontaktbogen + ffprobe prüfen.
   **Favorit des Nutzers: Duell** → `presets/rings_battle.json` (38–45 s, Harfe, Plopp, Gewinner-Sound,
   kein Zähler, kleiner farbiger Titel, Ringe öffnen sich nacheinander = spannendes Battle).
+  Aktueller Bounce-Sound fürs Duell: `assets/sounds/plop.wav` (Nutzer-Plop, auf die Melodie gestimmt,
+  `audio.bounce_voice: sample`), Ring weg = gleicher Plop eine Oktave tiefer (`presets/rings_battle_plop.json`).
 - Nach jedem Render `python3 tools/qa.py <video>` ausführen und den Kontaktbogen ansehen.
