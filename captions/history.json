@@ -284,5 +284,18 @@
       "#furelise"
     ],
     "melody": "Für Elise"
+  },
+  {
+    "video": "hex_battle_s8.mp4",
+    "hook": "It took {free} seconds to break {rings} rings.",
+    "description": "It took 40 seconds to break 6 rings. No edits, just physics. Did you call the winner?",
+    "hashtags": [
+      "#simulation",
+      "#satisfying",
+      "#fyp",
+      "#plop",
+      "#minuet"
+    ],
+    "melody": "Minuet in G"
   }
 ]

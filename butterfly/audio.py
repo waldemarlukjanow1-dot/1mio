@@ -21,6 +21,9 @@ MELODIES = {
     # Beethoven - Ode to Joy
     "ode_to_joy": [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62,
                    64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 62, 60, 60],
+    # Petzold (formerly attributed to Bach) - Minuet in G major, BWV Anh. 114
+    "minuet_in_g": [74, 67, 69, 71, 72, 74, 67, 67, 76, 72, 74, 76, 78, 79, 67, 67,
+                    72, 74, 72, 71, 69, 71, 72, 71, 69, 67, 66, 67, 69, 71, 67, 71, 69],
     # Grieg - In the Hall of the Mountain King (opening)
     "mountain_king": [59, 61, 62, 64, 66, 62, 66, 65, 61, 65, 64, 60, 64,
                       59, 61, 62, 64, 66, 62, 66, 71, 69, 66, 62, 66, 69],

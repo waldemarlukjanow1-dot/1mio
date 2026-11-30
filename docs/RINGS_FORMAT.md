@@ -37,3 +37,14 @@ Duell Rot vs Blau, 38–45 s. Änderungen gegenüber den 15-s-Tests:
   das hatten fast alle Läufe Doppelbrüche innerhalb von 0.03 s. Director: ≥ 1.5 s zwischen Brüchen,
   beide Bälle müssen Ringe knacken, Seitenwechsel werden belohnt, Partikel in der Farbe des Knackers.
 * Gewählte Story (Seed 5): Rot 4 Ringe → Blau 4 Ringe in Folge → Rot knackt den letzten bei 36.1 s.
+
+## Hex Battle `hex_battle` (2026-11-30, „TikTok soll merken, es ist was anderes“)
+Bewusst anders als die Kreis-Duelle (Aufrufe fielen von 4000+ auf 100–200; Ursache unbekannt –
+eine mögliche ist, dass sehr ähnliche Videos hintereinander als Wiederholung gewertet werden):
+* **Rotierende Sechsecke** (`rings.sides: 6`): gerade Wände, Abprall relativ zur bewegten Wand
+  (Ecken/Kanten geben dem Ball Kicks). Sechsecke müssen ineinander passen (Ecken ragen sonst über die
+  Kanten des nächsten → Sofort-Durchbruch): Radien von außen nach innen R_i = R_{i+1}·cos(π/k) − 0.085
+  → 6 Ringe (0.16 … 1.0).
+* Dunkelblauer Radialverlauf (`style.bg`), flache Bälle mit weißem Rand (`style.ball_style: flat`),
+  Titel „CYAN or GOLD?“, Endtext „GOLD ESCAPES!“, neue Melodie Menuett in G (gemeinfrei) mit Plop.
+* Story Seed 8: Gold, Cyan, Gold, Cyan, Cyan, Gold – Gold entkommt bei 39.9 s (Video 44.3 s).

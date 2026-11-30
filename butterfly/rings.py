@@ -68,14 +68,33 @@ def ring_layout(cfg: dict, rng: random.Random):
     rc = cfg["rings"]
     n = int(rc["count"])
     rings = []
+    sides = int(rc.get("sides", 0))
+    radii = None
+    if sides >= 3:
+        # polygons must nest: each one (any rotation) fits inside the next one's inscribed circle
+        # with room for a ball -> R_i = R_{i+1} * cos(pi/k) - margin, built from the outside in
+        margin = float(rc.get("nest_margin", 0.09))
+        radii = [1.0]
+        for _ in range(n - 1):
+            radii.append(radii[-1] * math.cos(math.pi / sides) - margin)
+        radii = radii[::-1]
+        if radii[0] < 0.12:
+            raise ValueError(f"{n} nested {sides}-gons do not fit (innermost R={radii[0]:.3f}); use fewer rings")
     for i in range(n):
         k = i / max(1, n - 1)
-        r = rc["r_inner"] + (1.0 - rc["r_inner"]) * k
+        r = radii[i] if radii else rc["r_inner"] + (1.0 - rc["r_inner"]) * k
         gap = rc["gap_deg"] + (rc["gap_deg_outer"] - rc["gap_deg"]) * k
         omega = (rc["omega0"] + rc["omega_step"] * i) * (1 if i % 2 == 0 else -1)   # rad/s
         phase = (i * rc["phase_step"] + rng.uniform(-25, 25)) % 360.0
         rings.append({"r": r, "gap": gap, "omega": math.degrees(omega), "phase": phase})
     return rings
+
+
+def poly_r(theta_deg: float, R: float, k: int) -> float:
+    """Boundary radius of a regular k-gon (circumradius R, vertex at angle 0) at polar angle theta."""
+    seg = 360.0 / k
+    c = (math.floor((theta_deg % 360.0) / seg) + 0.5) * seg
+    return R * math.cos(math.pi / k) / math.cos(math.radians(theta_deg % 360.0 - c))
 
 
 def simulate(cfg: dict, seed: int, record: bool = True) -> dict:
@@ -129,9 +148,25 @@ def simulate(cfg: dict, seed: int, record: bool = True) -> dict:
             ring = rings[active]
             R = ring["r"]
             rot = ring["phase"] + ring["omega"] * t
+            sides = int(rc.get("sides", 0))
             for bi, bl in enumerate(balls):
                 x, y, rb = bl[0], bl[1], bl[4]
                 d = math.hypot(x, y)
+                if sides >= 3:
+                    if d + rb < R * math.cos(math.pi / sides) - w / 2:
+                        continue
+                    res_ = _poly_contact(bl, ring, rot, R, sides, w, t, t_act, open_time)
+                    if res_ == "break":
+                        events.append(("break", t, active, bi, x, y))
+                        active += 1
+                        t_act = t
+                        if active >= n:
+                            free_t, winner = t, bi
+                            events.append(("free", t, n, bi, x, y))
+                        break
+                    if res_ == "bounce":
+                        events.append(("bounce", t, active, bi, bl[0], bl[1]))
+                    continue
                 if d + rb < R - w / 2:
                     continue
                 ang = math.degrees(math.atan2(y, x))
@@ -163,6 +198,51 @@ def simulate(cfg: dict, seed: int, record: bool = True) -> dict:
             frames.append({"t": (fi + 1) / fps, "balls": [tuple(b) for b in balls], "active": active})
     return {"rings": rings, "events": events, "frames": frames, "free_t": free_t, "winner": winner,
             "seed": seed}
+
+
+def _poly_contact(bl, ring, rot, R, k, w, t, t_act, open_time):
+    """Ball vs rotating regular k-gon wall with one angular gap. Returns None / 'bounce' / 'break'.
+    The wall moves (rotation), so the bounce reflects the velocity RELATIVE to the wall:
+    corners and edges can kick the ball - livelier than a circle."""
+    x, y, rb = bl[0], bl[1], bl[4]
+    rr = math.radians(rot)
+    cr, sn = math.cos(rr), math.sin(rr)
+    lx, ly = x * cr + y * sn, -x * sn + y * cr          # ring-local coordinates (gap centred at 0 deg)
+    dl = math.hypot(lx, ly)
+    ang = math.degrees(math.atan2(ly, lx))
+    gap = ring["gap"] * (min(1.0, (t - t_act) / open_time) if open_time > 0 else 1.0)
+    half = gap / 2 - math.degrees(math.asin(min(1.0, rb / max(dl, 1e-6))))
+    in_gap = abs(ang) < half
+    a = R * math.cos(math.pi / k)
+    seg = 360.0 / k
+    j0 = math.floor((ang % 360.0) / seg)
+    out = None
+    for j in (j0 - 1, j0, j0 + 1):
+        c = math.radians((j + 0.5) * seg)
+        nlx, nly = math.cos(c), math.sin(c)
+        proj = lx * nlx + ly * nly
+        if j == j0 and proj - rb > a + w / 2:
+            return "break"                                  # fully through the gap
+        pen = proj + rb + w / 2 - a
+        if pen <= 0:
+            continue
+        if in_gap:
+            continue
+        if j == j0 and proj > a:                            # half through when the gap turned away
+            return "break"
+        nx, ny = nlx * cr - nly * sn, nlx * sn + nly * cr   # world normal (outward)
+        bl[0] -= nx * pen
+        bl[1] -= ny * pen
+        om = math.radians(ring["omega"])
+        wx, wy = -om * bl[1], om * bl[0]                    # wall velocity at the contact (rotation)
+        rvx, rvy = bl[2] - wx, bl[3] - wy
+        vn = rvx * nx + rvy * ny
+        if vn > 0:
+            rvx -= 2 * vn * nx
+            rvy -= 2 * vn * ny
+            bl[2], bl[3] = rvx + wx, rvy + wy
+            out = "bounce"
+    return out
 
 
 def evaluate(cfg: dict, res: dict):
@@ -280,10 +360,32 @@ class RingRenderer:
             c.show_text(txt)
             x += wdt
 
+    def ring_path(self, ring, rot, gap):
+        """Path of a ring outline from the gap's end round to its start (circle or k-gon)."""
+        c, k = self.ctx, int(self.cfg["rings"].get("sides", 0))
+        c.new_path()
+        if k < 3:
+            c.arc(self.cx, self.cy, ring["r"] * self.R, math.radians(rot + gap / 2), math.radians(rot + 360 - gap / 2))
+            return
+        a0, a1 = gap / 2, 360 - gap / 2
+        seg = 360.0 / k
+        angs = [a0] + [v * seg for v in range(k + 1) if a0 < v * seg < a1] + [a1]
+        pts = []
+        for p, q in zip(angs, angs[1:]):     # straight edges between vertices, exact corners
+            pts.append(p)
+        pts.append(a1)
+        for i, th in enumerate(pts):
+            rr = poly_r(th if th not in (0, 360) else th + 1e-6, ring["r"], k) * self.R
+            px = self.cx + rr * math.cos(math.radians(th + rot))
+            py = self.cy + rr * math.sin(math.radians(th + rot))
+            (c.move_to if i == 0 else c.line_to)(px, py)
+
     def burst_ring(self, ring, rot, col, n=220):
-        r = ring["r"]
+        k = int(self.cfg["rings"].get("sides", 0))
         for _ in range(n):
-            a = math.radians(rot + ring["gap"] / 2 + self.rng.uniform(0, 360 - ring["gap"]))
+            th = ring["gap"] / 2 + self.rng.uniform(0, 360 - ring["gap"])
+            r = poly_r(th, ring["r"], k) if k >= 3 else ring["r"]
+            a = math.radians(rot + th)
             out = self.rng.uniform(0.15, 1.1)
             tang = self.rng.uniform(-0.4, 0.4)
             ca, sa = math.cos(a), math.sin(a)
@@ -341,7 +443,14 @@ class RingRenderer:
         self.counter_pop = max(0.0, self.counter_pop - dt / 0.25)
 
         c = self.ctx
-        c.set_source_rgb(0, 0, 0)
+        bg = self.st.get("bg")
+        if bg:  # subtle radial gradient instead of flat black
+            g = cairo.RadialGradient(self.cx, self.cy, 0, self.cx, self.cy, self.H * 0.75)
+            g.add_color_stop_rgb(0, *bg[0])
+            g.add_color_stop_rgb(1, *bg[1])
+            c.set_source(g)
+        else:
+            c.set_source_rgb(0, 0, 0)
         c.paint()
         lw = self.cfg["rings"]["width"] * self.R
         c.set_line_cap(cairo.LINE_CAP_ROUND)
@@ -356,16 +465,21 @@ class RingRenderer:
             a1 = math.radians(rot + 360 - gap / 2)
             col = self.ring_color(ri, t)
             alpha = 1.0 if ri == fr["active"] else self.st["inactive_alpha"]
+            c.set_line_join(cairo.LINE_JOIN_ROUND)
             for width, al in ((lw * 3.2, 0.16 * alpha), (lw, alpha)):
-                c.new_path()
-                c.arc(self.cx, self.cy, ring["r"] * self.R, a0, a1)
+                self.ring_path(ring, rot, gap)
                 c.set_line_width(width)
                 c.set_source_rgba(*col, al)
                 c.stroke()
         for r, age, col in self.flashes:
             k = age / 0.35
             c.new_path()
-            c.arc(self.cx, self.cy, r * self.R * (1 + 0.12 * k), 0, 2 * math.pi)
+            sides = int(self.cfg["rings"].get("sides", 0))
+            if sides >= 3:
+                self.ring_path({"r": r * (1 + 0.12 * k)}, 0.0, 0.0)
+                c.close_path()
+            else:
+                c.arc(self.cx, self.cy, r * self.R * (1 + 0.12 * k), 0, 2 * math.pi)
             c.set_line_width(lw * (2.5 - 2 * k))
             c.set_source_rgba(*mix(col, WHITE, 0.5), 0.8 * (1 - k))
             c.stroke()
@@ -402,13 +516,22 @@ class RingRenderer:
             c.set_source(gl)
             c.arc(px, py, rpx * 2.8, 0, 2 * math.pi)
             c.fill()
-            gb = cairo.RadialGradient(px - rpx * 0.25, py - rpx * 0.3, rpx * 0.05, px, py, rpx)
-            gb.add_color_stop_rgb(0, *mix(col, WHITE, 0.65))
-            gb.add_color_stop_rgb(0.5, *col)
-            gb.add_color_stop_rgb(1, *mix(col, (0, 0, 0), 0.3))
-            c.set_source(gb)
-            c.arc(px, py, rpx, 0, 2 * math.pi)
-            c.fill()
+            if self.st.get("ball_style") == "flat":   # flat disc with a crisp white rim
+                c.set_source_rgb(*col)
+                c.arc(px, py, rpx, 0, 2 * math.pi)
+                c.fill()
+                c.set_line_width(rpx * 0.22)
+                c.set_source_rgba(1, 1, 1, 0.95)
+                c.arc(px, py, rpx * 0.9, 0, 2 * math.pi)
+                c.stroke()
+            else:
+                gb = cairo.RadialGradient(px - rpx * 0.25, py - rpx * 0.3, rpx * 0.05, px, py, rpx)
+                gb.add_color_stop_rgb(0, *mix(col, WHITE, 0.65))
+                gb.add_color_stop_rgb(0.5, *col)
+                gb.add_color_stop_rgb(1, *mix(col, (0, 0, 0), 0.3))
+                c.set_source(gb)
+                c.arc(px, py, rpx, 0, 2 * math.pi)
+                c.fill()
         # texts
         W = self.W
         if self.st.get("title_parts"):
