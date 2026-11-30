@@ -271,5 +271,18 @@
       "#odetojoy"
     ],
     "melody": "Ode to Joy"
+  },
+  {
+    "video": "rings_battle_sunset_s7.mp4",
+    "hook": "{winner} took the last ring after {free} seconds.",
+    "description": "Green took the last ring after 37 seconds. Every bounce plays the next note. Guess the song before it escapes.",
+    "hashtags": [
+      "#satisfying",
+      "#physics",
+      "#mesmerizing",
+      "#plop",
+      "#furelise"
+    ],
+    "melody": "Für Elise"
   }
 ]
