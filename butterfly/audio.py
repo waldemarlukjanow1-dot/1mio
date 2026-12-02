@@ -21,6 +21,10 @@ MELODIES = {
     # Beethoven - Ode to Joy
     "ode_to_joy": [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62,
                    64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 62, 60, 60],
+    # Traditional - Twinkle Twinkle Little Star (18th-century French melody, public domain)
+    "twinkle": [72, 72, 79, 79, 81, 81, 79, 77, 77, 76, 76, 74, 74, 72,
+                79, 79, 77, 77, 76, 76, 74, 79, 79, 77, 77, 76, 76, 74,
+                72, 72, 79, 79, 81, 81, 79, 77, 77, 76, 76, 74, 74, 72],
     # Petzold (formerly attributed to Bach) - Minuet in G major, BWV Anh. 114
     "minuet_in_g": [74, 67, 69, 71, 72, 74, 67, 67, 76, 72, 74, 76, 78, 79, 67, 67,
                     72, 74, 72, 71, 69, 71, 72, 71, 69, 67, 66, 67, 69, 71, 67, 71, 69],

@@ -673,6 +673,9 @@ def soundtrack(cfg: dict, res: dict, duration: float, path: str) -> dict:
             if a.get("winner_sound"):
                 from .audio import load_sample
                 win = load_sample(a["winner_sound"], sr, thresh_db=-50)
+                sp = float(a.get("winner_speed", 1.0))
+                if sp != 1.0:  # 'sped up': faster AND higher, like sped-up edits (resampling)
+                    win = repitch(win, 12 * math.log2(sp))
                 put(win, t, float(a.get("winner_gain", 0.9)))
             else:
                 root = mel[0]

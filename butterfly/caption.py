@@ -21,6 +21,7 @@ MELODY_NAMES = {
     "ode_to_joy": "Ode to Joy",
     "mountain_king": "In the Hall of the Mountain King",
     "minuet_in_g": "Minuet in G",
+    "twinkle": "Twinkle Twinkle Little Star",
 }
 
 LOOKS = {
@@ -86,7 +87,7 @@ CORE_TAGS = ["#butterflyeffect", "#satisfying", "#physics", "#bouncingball", "#o
 EXTRA_TAGS = ["#simulation", "#physicssimulation", "#satisfyingvideo", "#chaos", "#chaostheory",
               "#fyp", "#foryou", "#viral", "#music", "#pianomusic", "#classicalmusic",
               "#mesmerizing", "#loop", "#visualart", "#science"]
-MELODY_TAGS = {"minuet_in_g": "#minuet", "fur_elise": "#furelise", "ode_to_joy": "#odetojoy", "mountain_king": "#hallofthemountainking"}
+MELODY_TAGS = {"twinkle": "#twinkletwinkle", "minuet_in_g": "#minuet", "fur_elise": "#furelise", "ode_to_joy": "#odetojoy", "mountain_king": "#hallofthemountainking"}
 
 
 def _load():

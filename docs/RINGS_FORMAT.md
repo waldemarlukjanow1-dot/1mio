@@ -48,3 +48,9 @@ eine mögliche ist, dass sehr ähnliche Videos hintereinander als Wiederholung g
 * Dunkelblauer Radialverlauf (`style.bg`), flache Bälle mit weißem Rand (`style.ball_style: flat`),
   Titel „CYAN or GOLD?“, Endtext „GOLD ESCAPES!“, neue Melodie Menuett in G (gemeinfrei) mit Plop.
 * Story Seed 8: Gold, Cyan, Gold, Cyan, Cyan, Gold – Gold entkommt bei 39.9 s (Video 44.3 s).
+
+## Kreis-Duell `circle_coral_mint` (2026-12-02)
+Variation nach der Abwechslungs-Regel: Koralle × Mint (flache Bälle), dunkler Pflaumen-Verlauf,
+statische Türkis→Blau-Ringe, Titel „CORAL x MINT“, Melodie Twinkle Twinkle (gemeinfrei) mit Plop.
+**Ende sped up**: `audio.winner_speed: 1.3` → Gewinner-Sound 1,3× schneller und höher (gemessen 4,09 s → 3,14 s),
+Nachlauf `video.tail` 3.6 s. Story Seed 9: Koralle 4 Ringe in Folge, Mint kämpft sich zurück und holt den letzten (38.6 s).
