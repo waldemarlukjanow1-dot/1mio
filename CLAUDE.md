@@ -43,6 +43,6 @@
   `audio.bounce_voice: sample`), Ring weg = gleicher Plop eine Oktave tiefer (`presets/rings_battle_plop.json`).
 - **Abwechslung (2026-11-30)**: Aufrufe fielen auf 100–200 → nicht mehrmals hintereinander dieselbe Vorlage
   nur umgefärbt posten. Form (Kreis/Sechseck `rings.sides`), Hintergrund, Ball-Stil, Titeltext, Melodie
-  und Sound pro Video variieren. Neueste Varianten: `presets/hex_battle.json`, `presets/circle_coral_mint.json`.
+  und Sound pro Video variieren. Neueste Varianten: `presets/hex_battle.json`, `presets/circle_coral_mint.json`, `presets/xmas_octagon.json` (Achtecke + Schnee + Jingle Bells).
   Ende „sped up“: `audio.winner_speed` (1.3 = Gewinner-Sound schneller + höher).
 - Nach jedem Render `python3 tools/qa.py <video>` ausführen und den Kontaktbogen ansehen.

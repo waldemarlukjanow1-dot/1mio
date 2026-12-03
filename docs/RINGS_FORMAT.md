@@ -54,3 +54,8 @@ Variation nach der Abwechslungs-Regel: Koralle × Mint (flache Bälle), dunkler 
 statische Türkis→Blau-Ringe, Titel „CORAL x MINT“, Melodie Twinkle Twinkle (gemeinfrei) mit Plop.
 **Ende sped up**: `audio.winner_speed: 1.3` → Gewinner-Sound 1,3× schneller und höher (gemessen 4,09 s → 3,14 s),
 Nachlauf `video.tail` 3.6 s. Story Seed 9: Koralle 4 Ringe in Folge, Mint kämpft sich zurück und holt den letzten (38.6 s).
+
+## Weihnachts-Achteck `xmas_octagon` (2026-12-03)
+Rotierende Achtecke (`rings.sides: 8`, 7 Ringe 0.20…1.0), Rot vs Grün (glänzend), Gold/Creme-Ringe,
+tiefgrüner Verlauf mit Schneefall (`style.snow`: Anzahl Flocken), Jingle Bells (1857, gemeinfrei) mit Plop,
+Gewinner-Sound sped up 1.3×. Story Seed 10: perfekter Wechsel R G R G R G R, Rot gewinnt bei 39.2 s.

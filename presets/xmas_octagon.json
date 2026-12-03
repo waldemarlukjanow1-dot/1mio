@@ -1,0 +1,112 @@
+{
+  "_reference": "Christmas octagon duel (2026-12-03): rotating nested octagons, red vs green glossy balls, gold/cream rings, deep-green gradient with falling snow, Jingle Bells with the plop sound, sped-up winner sound.",
+  "video": {
+    "duration": 46.0,
+    "tail": 3.6
+  },
+  "rings": {
+    "count": 7,
+    "gap_deg": 40,
+    "gap_deg_outer": 26,
+    "omega0": 0.4,
+    "omega_step": 0.1,
+    "gap_open_time": 1.5,
+    "sides": 8,
+    "width": 0.018,
+    "nest_margin": 0.085
+  },
+  "ball": {
+    "count": 2,
+    "radius": 0.032,
+    "speed": 1.9,
+    "gravity": 0.85,
+    "max_speed": 2.4,
+    "hues": [
+      358,
+      128
+    ],
+    "sat": 0.85,
+    "val": 1.0,
+    "names": [
+      "RED",
+      "GREEN"
+    ]
+  },
+  "style": {
+    "ring_hue0": 44,
+    "ring_hue_step": -3,
+    "ring_sat": 0.38,
+    "counter": false,
+    "bottom": "",
+    "title_parts": [
+      [
+        "RED",
+        "ball0"
+      ],
+      [
+        " vs ",
+        [
+          1,
+          1,
+          1,
+          0.85
+        ]
+      ],
+      [
+        "GREEN",
+        "ball1"
+      ]
+    ],
+    "title_y": 0.125,
+    "title_size": 0.045,
+    "burst_breaker_colour": true,
+    "end_text": "{winner} WINS!",
+    "ring_hue_drift": 0.0,
+    "ring_val": 1.0,
+    "bg": [
+      [
+        0.02,
+        0.1,
+        0.06
+      ],
+      [
+        0.0,
+        0.02,
+        0.01
+      ]
+    ],
+    "ball_style": "glossy",
+    "snow": 140
+  },
+  "audio": {
+    "melody": "jingle_bells",
+    "bounce_voice": "sample",
+    "octave_shift": 0,
+    "second_ball_octave": -5,
+    "break_sound": "sample",
+    "reverb": 0.22,
+    "winner_sound": "assets/sounds/winner_surprise.wav",
+    "winner_gain": 0.8,
+    "volume": 0.85,
+    "bounce_sample": "assets/sounds/plop.wav",
+    "caption_sound_tag": "#plop",
+    "winner_speed": 1.3
+  },
+  "director": {
+    "seed": 10,
+    "candidates": 1500,
+    "first_break": [
+      1.5,
+      7.0
+    ],
+    "free_at": [
+      33.8,
+      40.5
+    ],
+    "max_gap": 10.0,
+    "min_gap": 1.5,
+    "switch_weight": 0.8,
+    "require_both": true,
+    "late_lead_change": true
+  }
+}

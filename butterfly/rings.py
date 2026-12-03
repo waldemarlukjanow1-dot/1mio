@@ -311,6 +311,9 @@ class RingRenderer:
         self.ctx = cairo.Context(self.surface)
         self.rng = random.Random(res["seed"])
         self.particles, self.waves, self.flashes = [], [], []
+        ns = int(self.st.get("snow", 0))          # background snowfall (purely decorative)
+        self.snow = [[self.rng.uniform(0, self.W), self.rng.uniform(0, self.H), self.rng.uniform(0.6, 1.0),
+                      self.rng.uniform(0, 6.28)] for _ in range(ns)]
         self.tails = [[] for _ in range(int(self.bc["count"]))]
         self.counter_pop = 0.0
         self.end_t = None
@@ -452,6 +455,16 @@ class RingRenderer:
         else:
             c.set_source_rgb(0, 0, 0)
         c.paint()
+        for f in self.snow:   # slow, swaying flakes; depth = size/speed/alpha
+            f[1] += (25 + 45 * f[2]) * dt * self.W / 1080
+            f[3] += dt * 0.8
+            if f[1] > self.H + 10:
+                f[1] = -10
+                f[0] = self.rng.uniform(0, self.W)
+            x = f[0] + math.sin(f[3]) * 12 * f[2]
+            c.set_source_rgba(1, 1, 1, 0.12 + 0.25 * f[2])
+            c.arc(x, f[1], (1.2 + 2.6 * f[2]) * self.W / 1080, 0, 2 * math.pi)
+            c.fill()
         lw = self.cfg["rings"]["width"] * self.R
         c.set_line_cap(cairo.LINE_CAP_ROUND)
         for ri in range(fr["active"], len(rings)):

@@ -310,5 +310,18 @@
       "#twinkletwinkle"
     ],
     "melody": "Twinkle Twinkle Little Star"
+  },
+  {
+    "video": "xmas_octagon_s10.mp4",
+    "hook": "{p0} or {p1}: who breaks the last ring?",
+    "description": "Red or Green: who breaks the last ring? No edits, just physics. Guess the song before it escapes.",
+    "hashtags": [
+      "#satisfying",
+      "#simulation",
+      "#plop",
+      "#fyp",
+      "#jinglebells"
+    ],
+    "melody": "Jingle Bells"
   }
 ]
