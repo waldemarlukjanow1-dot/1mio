@@ -59,3 +59,11 @@ Nachlauf `video.tail` 3.6 s. Story Seed 9: Koralle 4 Ringe in Folge, Mint kämpf
 Rotierende Achtecke (`rings.sides: 8`, 7 Ringe 0.20…1.0), Rot vs Grün (glänzend), Gold/Creme-Ringe,
 tiefgrüner Verlauf mit Schneefall (`style.snow`: Anzahl Flocken), Jingle Bells (1857, gemeinfrei) mit Plop,
 Gewinner-Sound sped up 1.3×. Story Seed 10: perfekter Wechsel R G R G R G R, Rot gewinnt bei 39.2 s.
+
+## Kreis-Rush `circle_rush` (2026-12-03): schnell rein, spannend raus
+Nur Kreise. Lücken 75° → 24° (innen fast offen, außen eng), `gap_open_time` 0.8 s.
+Director-Tempoprofil `director.interval_ramp` (Ziel-Abstände 0.8 → 7.2 s) + `min_gap_from: 5`
+(erst ab Ring 6 müssen ≥ 1.5 s zwischen Brüchen liegen). Ergebnis Seed 11: Abstände
+1.3 2.4 1.3 1.2 1.7 3.8 2.9 1.6 | 6.8 5.8 7.6 s. Gelb vs Violett, Spektrum-Ringe, Can-can (1858) mit Plop.
+**Fix für alle Verlauf-Hintergründe**: der Verlauf wird jetzt gedithert vorberechnet – vorher zeigte
+der dunkle cairo-Verlauf 8-Bit-Stufen, die wie zusätzliche schwache Ringe aussahen.

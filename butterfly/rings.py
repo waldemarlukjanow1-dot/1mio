@@ -259,12 +259,16 @@ def evaluate(cfg: dict, res: dict):
     gaps = np.diff([0.0] + br)
     if gaps.max() > d["max_gap"]:
         why.append(f"gap {gaps.max():.1f}s")
-    if d.get("min_gap") and len(gaps) > 1 and gaps[1:].min() < d["min_gap"]:
-        why.append(f"quick double break {gaps[1:].min():.2f}s")   # every ring must be a fight
+    mg_from = int(d.get("min_gap_from", 1))   # early rings may fall quickly, later ones must be fights
+    if d.get("min_gap") and len(gaps) > mg_from and gaps[mg_from:].min() < d["min_gap"]:
+        why.append(f"quick double break {gaps[mg_from:].min():.2f}s")
     bounces = sum(1 for e in res["events"] if e[0] == "bounce")
     # escalation: later rings take a bit longer (rank correlation of the intervals)
     trend = float(np.corrcoef(np.arange(len(gaps)), gaps)[0, 1]) if len(gaps) > 2 else 0.0
     score = trend * 4 + min(bounces, 60) * 0.05 - gaps.std() * 0.5
+    ramp = d.get("interval_ramp")
+    if ramp:  # target tempo: fast start, slower and slower towards the end
+        score += 6.0 - 1.2 * float(np.mean([abs(a - b) for a, b in zip(gaps, ramp)]))
     if cfg["ball"]["count"] == 2:  # a duel should stay close: both balls must have bounced a lot
         per = [sum(1 for e in res["events"] if e[0] == "bounce" and e[3] == b) for b in (0, 1)]
         score += min(per) * 0.1
@@ -311,6 +315,7 @@ class RingRenderer:
         self.ctx = cairo.Context(self.surface)
         self.rng = random.Random(res["seed"])
         self.particles, self.waves, self.flashes = [], [], []
+        self.bg_surface = self._dithered_bg(self.st.get("bg"))
         ns = int(self.st.get("snow", 0))          # background snowfall (purely decorative)
         self.snow = [[self.rng.uniform(0, self.W), self.rng.uniform(0, self.H), self.rng.uniform(0.6, 1.0),
                       self.rng.uniform(0, 6.28)] for _ in range(ns)]
@@ -322,6 +327,23 @@ class RingRenderer:
         self.ev_by_frame = {}
         for ev in res["events"]:
             self.ev_by_frame.setdefault(max(0, math.ceil(ev[1] * self.fps - 1e-9) - 1), []).append(ev)
+
+    def _dithered_bg(self, bg):
+        """Radial gradient computed in float and dithered with +-1 LSB noise before 8-bit
+        quantisation - a plain cairo gradient shows concentric banding steps in dark tones."""
+        if not bg:
+            return None
+        yy, xx = np.mgrid[0:self.H, 0:self.W].astype(np.float32)
+        k = np.clip(np.hypot(xx - self.cx, yy - self.cy) / (self.H * 0.75), 0, 1)[..., None]
+        inner, outer = np.array(bg[0], np.float32), np.array(bg[1], np.float32)
+        rgb = (inner * (1 - k) + outer * k) * 255.0
+        rng = np.random.default_rng(1)
+        rgb += rng.uniform(-1.0, 1.0, rgb.shape) + rng.uniform(-1.0, 1.0, rgb.shape)  # triangular dither
+        rgb = np.clip(np.round(rgb), 0, 255).astype(np.uint8)
+        bgra = np.empty((self.H, self.W, 4), np.uint8)
+        bgra[..., 0], bgra[..., 1], bgra[..., 2], bgra[..., 3] = rgb[..., 2], rgb[..., 1], rgb[..., 0], 255
+        self._bg_buf = bytearray(bgra.tobytes())     # keep the buffer alive for cairo
+        return cairo.ImageSurface.create_for_data(self._bg_buf, cairo.FORMAT_ARGB32, self.W, self.H, self.W * 4)
 
     def P(self, x, y):
         return self.cx + x * self.R, self.cy + y * self.R
@@ -446,12 +468,8 @@ class RingRenderer:
         self.counter_pop = max(0.0, self.counter_pop - dt / 0.25)
 
         c = self.ctx
-        bg = self.st.get("bg")
-        if bg:  # subtle radial gradient instead of flat black
-            g = cairo.RadialGradient(self.cx, self.cy, 0, self.cx, self.cy, self.H * 0.75)
-            g.add_color_stop_rgb(0, *bg[0])
-            g.add_color_stop_rgb(1, *bg[1])
-            c.set_source(g)
+        if self.bg_surface is not None:  # dithered radial gradient (no visible banding rings)
+            c.set_source_surface(self.bg_surface, 0, 0)
         else:
             c.set_source_rgb(0, 0, 0)
         c.paint()

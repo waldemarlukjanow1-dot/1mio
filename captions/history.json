@@ -323,5 +323,18 @@
       "#jinglebells"
     ],
     "melody": "Jingle Bells"
+  },
+  {
+    "video": "circle_rush_s11.mp4",
+    "hook": "Can one tiny ball break all {rings} rings?",
+    "description": "Can one tiny ball break all 11 rings? No edits, just physics. Guess the song before it escapes.",
+    "hashtags": [
+      "#bouncingball",
+      "#simulation",
+      "#plop",
+      "#music",
+      "#cancan"
+    ],
+    "melody": "Can-can (Infernal Galop)"
   }
 ]
