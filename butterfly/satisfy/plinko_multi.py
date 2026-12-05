@@ -26,6 +26,12 @@ VALUES = [100, 50, 25, 15, 10, 5, 3, 2, 1, 1, 0, 0, 0, 0, 1, 1, 2, 3, 5, 10, 15,
 NEON = [hsv(h, 0.85, 1.0) for h in (320, 185, 95, 55, 275, 15)]   # pink cyan lime yellow violet orange
 DURATION = 43.0
 LABEL = "BALLS LEFT"
+T_OFFSET = 0.0         # sim time shown in the first frame (cut-in start)
+STARS = 260
+PORTAL = (0.6, 0.3, 1.0)
+PIN_GLOW = (1.0, 0.5, 1.0)
+PIN_HALO = (0.6, 0.9, 1.0)
+COUNTER_Y = 330
 DANGER = True
 START_BALLS = 3
 # scripted build-up (values); after these the big x100 comes, then the natural distribution
@@ -128,7 +134,7 @@ class Chain:
         self.hit_t = np.array([h[0] for h in self.hits])
         rs = np.random.default_rng(3)
         self.stars = [(rs.uniform(0, W), rs.uniform(0, H), rs.uniform(0.5, 2.2), rs.uniform(0, 6.3), rs.uniform(0.6, 2.0))
-                      for _ in range(260)]
+                      for _ in range(STARS)]
 
     # -------------------------------------------------------------- assets
     def _galaxy(self):
@@ -162,8 +168,8 @@ class Chain:
         surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, s, s)
         c = cairo.Context(surf)
         g = cairo.RadialGradient(s / 2, s / 2, 1, s / 2, s / 2, s / 2)
-        g.add_color_stop_rgba(0, 0.6, 0.9, 1, 0.55)
-        g.add_color_stop_rgba(1, 0.3, 0.6, 1, 0)
+        g.add_color_stop_rgba(0, *PIN_HALO, 0.55)
+        g.add_color_stop_rgba(1, *PIN_HALO, 0)
         c.set_source(g)
         c.paint()
         c.set_source_rgb(0.92, 0.97, 1)
@@ -226,7 +232,7 @@ class Chain:
 
     # -------------------------------------------------------------- frame
     def render_frame(self, i):
-        t = i / FPS
+        t = i / FPS + T_OFFSET
         c = self.ctx
         c.set_source_surface(self.bg, 0, 0)
         c.paint()
@@ -242,16 +248,16 @@ class Chain:
         big = max([v for lt, v in recent], default=0)
         col = self.slot_col(big) if big else (0.75, 0.9, 1)
         danger = DANGER and q <= 1 and t < 20
-        self.text(LABEL, W / 2, 245, 32, (1, 1, 1, 0.55), cairo.FONT_WEIGHT_NORMAL)
+        self.text(LABEL, W / 2, COUNTER_Y - 85, 32, (1, 1, 1, 0.55), cairo.FONT_WEIGHT_NORMAL)
         numcol = (1, 0.35, 0.45) if danger else (1, 1, 1)
-        self.text(f"{q}", W / 2, 330, 110 * (1 + 0.15 * pop), (*numcol, 1), glow=col if pop else (0.4, 0.6, 1))
+        self.text(f"{q}", W / 2, COUNTER_Y, 110 * (1 + 0.15 * pop), (*numcol, 1), glow=col if pop else (0.4, 0.6, 1))
         # hole (glowing portal)
         hole_y = P.HOLE_Y
         g = cairo.RadialGradient(W / 2, hole_y, 10, W / 2, hole_y, 70)
         g.add_color_stop_rgba(0, 0, 0, 0, 1)
         g.add_color_stop_rgba(0.5, 0.05, 0.02, 0.12, 1)
-        g.add_color_stop_rgba(0.62, 0.6, 0.3, 1.0, 0.7)
-        g.add_color_stop_rgba(1, 0.4, 0.2, 1.0, 0)
+        g.add_color_stop_rgba(0.62, *PORTAL, 0.7)
+        g.add_color_stop_rgba(1, *PORTAL, 0)
         c.set_source(g)
         c.arc(W / 2, hole_y, 70, 0, 2 * math.pi)
         c.fill()
@@ -266,8 +272,8 @@ class Chain:
             gk = glow.get(idx, 0)
             if gk:
                 gg = cairo.RadialGradient(px, py, 1, px, py, 22)
-                gg.add_color_stop_rgba(0, 1, 0.5, 1, 0.9 * gk)
-                gg.add_color_stop_rgba(1, 0.6, 0.3, 1, 0)
+                gg.add_color_stop_rgba(0, *PIN_GLOW, 0.9 * gk)
+                gg.add_color_stop_rgba(1, *PIN_GLOW, 0)
                 c.set_source(gg)
                 c.arc(px, py, 22, 0, 2 * math.pi)
                 c.fill()
@@ -296,7 +302,7 @@ class Chain:
                 c.set_source(gg)
                 c.arc(x + P.DX / 2, y, 110, 0, 2 * math.pi)
                 c.fill()
-            self.text(f"{v}", x + (P.DX - 4) / 2, yy + P.SLOT_H / 2, 17 if v >= 100 else 20, (*mix(col, (1, 1, 1), 0.4), 1))
+            self.text(f"{v}", x + (P.DX - 4) / 2, yy + P.SLOT_H / 2, P.DX * (0.40 if v >= 100 else 0.47), (*mix(col, (1, 1, 1), 0.4), 1))
         # floating "+N" labels
         for lt, v, s in self.events:
             q2 = t - lt
@@ -325,7 +331,7 @@ class Chain:
 
     # -------------------------------------------------------------- sound
     def soundtrack(self):
-        m = Mixer(DURATION + 1)
+        m = Mixer(DURATION + T_OFFSET + 1)
         rng = m.rng
         buckets = {}
         for b in self.balls:
@@ -362,7 +368,9 @@ def render(out_path, lib=None):
     out_path = Path(out_path)
     with tempfile.TemporaryDirectory(dir=out_path.parent) as tmp:
         wav = os.path.join(tmp, "a.wav")
-        v.soundtrack().write(wav, length=DURATION, wrap=False)
+        mx = v.soundtrack()
+        mx.buf = mx.buf[int(T_OFFSET * SR):]          # video starts T_OFFSET s into the run
+        mx.write(wav, length=DURATION, wrap=False)
         tmpv = os.path.join(tmp, "v.mp4")
         cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}", "-r", str(FPS),
                "-i", "-", "-i", wav, "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p",

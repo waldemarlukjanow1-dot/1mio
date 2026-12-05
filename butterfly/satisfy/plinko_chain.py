@@ -24,6 +24,7 @@ M.LABEL = "BALLS"
 M.DANGER = False
 DURATION = 43.0
 BIG_AT = 31.0
+BIG_TIMES = [BIG_AT]              # landings that are forced to hit a x100 slot
 FALL = 3.3
 
 
@@ -52,7 +53,7 @@ def plan(lib, seed=7):
         by_val.setdefault(VALUES[slot], []).extend((slot, c) for c in cs)
     balls = []
     pending = [(0.0, None)]                       # (release time, parent)
-    big_done = False
+    big_times = list(BIG_TIMES)
     while pending:
         pending.sort()
         t0, parent = pending.pop(0)
@@ -60,8 +61,10 @@ def plan(lib, seed=7):
             continue
         on_board = sum(1 for b in balls if b[0] <= t0 < b[0] + b[3]) + 1
         land_guess = t0 + FALL
-        if not big_done and land_guess >= BIG_AT:
-            v, big_done = 100, True
+        big_done = len(big_times) < len(BIG_TIMES)
+        if big_times and land_guess >= big_times[0]:
+            v = 100
+            big_times.pop(0)
         else:
             ratio = target_pop(land_guess) / on_board
             allowed = [1, 2] if land_guess < 21 else [1, 2, 3, 5] if not big_done else [1, 2, 3, 5, 10, 15]

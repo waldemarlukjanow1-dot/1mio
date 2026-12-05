@@ -320,3 +320,18 @@ class Plinko:
 def render(out_path, lib=None):
     v = Plinko(lib or library())
     return encode(v.render_frame, v.soundtrack(), out_path)
+
+
+def configure(dx=None, dy=None, top_y=None, hole_y=None, slot_h=None):
+    """Re-layout the board (e.g. to keep it inside the TikTok safe zone)."""
+    global DX, DY, TOP_Y, HOLE_Y, SLOT_H, SLOT_Y, PINS, SLOT_X0, WALLS
+    DX = dx or DX
+    DY = dy or DY
+    TOP_Y = top_y or TOP_Y
+    HOLE_Y = hole_y or HOLE_Y
+    SLOT_H = slot_h or SLOT_H
+    SLOT_Y = TOP_Y + ROWS * DY + 22
+    PINS = pins()
+    SLOT_X0 = W / 2 - NS * DX / 2
+    WALLS = [(W / 2 - 2.0 * DX, TOP_Y - DY, SLOT_X0 - 2, SLOT_Y + 5),
+             (W / 2 + 2.0 * DX, TOP_Y - DY, SLOT_X0 + NS * DX + 2, SLOT_Y + 5)]
