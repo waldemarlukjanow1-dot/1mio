@@ -59,4 +59,8 @@
   **Plinko v2 (aktuell)** `butterfly/satisfy/plinko_chain.py`: KEINE Nullen (Mitte = 1), Bälle starten
   NUR bei einer Landung – Feld N schickt genau N Bälle (Salve ab dem Landeframe), Start 1 Ball,
   kleine Kugeln (R 6), Zähler „BALLS“ = alle losgeschickten Bälle; Regel wird im Test exakt geprüft.
+  **Plinko Sunset** (`plinko_sunset.py`, 40 s, nach 0-Aufrufe-Video): **TikTok-Sicherheitszonen** –
+  Brett x 140–940 (rechts frei für Like/Kommentar/Teilen), Felder enden y 1468 (Bildunterschrift ab ~1500),
+  Zähler unter der oberen Leiste; Einstieg mitten im ersten Fall (erste Landung ~1 s), zwei x100 (22 s, 29 s).
+  Ab jetzt bei ALLEN Formaten diese Sicherheitszonen einhalten.
 - Nach jedem Render `python3 tools/qa.py <video>` ausführen und den Kontaktbogen ansehen.
