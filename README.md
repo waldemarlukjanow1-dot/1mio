@@ -47,6 +47,12 @@ python3 render_rings.py rings_solo rings_duel rings_grow
 ```
 Siehe [docs/RINGS_FORMAT.md](docs/RINGS_FORMAT.md).
 
+## Format 3: 15-s-Satisfying-Tests
+```bash
+python3 render_satisfying.py
+```
+Siehe [docs/SATISFYING_TESTS.md](docs/SATISFYING_TESTS.md).
+
 ## Qualitätskontrolle
 ```bash
 python3 tools/qa.py output/*.mp4          # PASS/FAIL je Check + Kontaktbogen *_sheet.png

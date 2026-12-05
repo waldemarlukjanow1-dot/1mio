@@ -336,5 +336,44 @@
       "#cancan"
     ],
     "melody": "Can-can (Infernal Galop)"
+  },
+  {
+    "video": "Testvideo_01_Perfect_Precision.mp4",
+    "hook": "Every tile knows exactly where it belongs.",
+    "description": "Every tile knows exactly where it belongs. Every move happens at the same time. Did you catch the moment it clicked?",
+    "hashtags": [
+      "#satisfying",
+      "#oddlysatisfying",
+      "#colors",
+      "#3danimation",
+      "#perfection"
+    ],
+    "melody": ""
+  },
+  {
+    "video": "Testvideo_02_Mesmerizing_Physics.mp4",
+    "hook": "Nobody placed these marbles. Physics did.",
+    "description": "Nobody placed these marbles. Physics did. This is the Galton board - probability you can watch. Watch the curve draw itself at the end.",
+    "hashtags": [
+      "#satisfyingvideo",
+      "#oddlysatisfying",
+      "#math",
+      "#fyp",
+      "#science"
+    ],
+    "melody": ""
+  },
+  {
+    "video": "Testvideo_03_Unexpected_Satisfying.mp4",
+    "hook": "Paint on water turned into a galaxy.",
+    "description": "Paint on water turned into a galaxy. Ebru marbling, an old art on water - done with pure math. Watch it again from the first drop.",
+    "hashtags": [
+      "#oddlysatisfying",
+      "#satisfying",
+      "#ebru",
+      "#paint",
+      "#marbling"
+    ],
+    "melody": ""
   }
 ]
