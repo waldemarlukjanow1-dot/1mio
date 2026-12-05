@@ -25,6 +25,8 @@ P.G, P.DRAG, P.REST = 3800.0, 1.4, 0.22          # slower fall (~3.3 s per ball)
 VALUES = [100, 50, 25, 15, 10, 5, 3, 2, 1, 1, 0, 0, 0, 0, 1, 1, 2, 3, 5, 10, 15, 25, 50, 100]
 NEON = [hsv(h, 0.85, 1.0) for h in (320, 185, 95, 55, 275, 15)]   # pink cyan lime yellow violet orange
 DURATION = 43.0
+LABEL = "BALLS LEFT"
+DANGER = True
 START_BALLS = 3
 # scripted build-up (values); after these the big x100 comes, then the natural distribution
 SCRIPT = [0, 1, 0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 1, 5, 0, 2, 1, 0, 10, 1, 0, 2, 0, 3, 1, 0, 15, 0, 1, 2, 0, 5,
@@ -239,8 +241,8 @@ class Chain:
         pop = max([1 - (t - lt) / 0.4 for lt, v in recent], default=0)
         big = max([v for lt, v in recent], default=0)
         col = self.slot_col(big) if big else (0.75, 0.9, 1)
-        danger = q <= 1 and t < 20
-        self.text("BALLS LEFT", W / 2, 245, 32, (1, 1, 1, 0.55), cairo.FONT_WEIGHT_NORMAL)
+        danger = DANGER and q <= 1 and t < 20
+        self.text(LABEL, W / 2, 245, 32, (1, 1, 1, 0.55), cairo.FONT_WEIGHT_NORMAL)
         numcol = (1, 0.35, 0.45) if danger else (1, 1, 1)
         self.text(f"{q}", W / 2, 330, 110 * (1 + 0.15 * pop), (*numcol, 1), glow=col if pop else (0.4, 0.6, 1))
         # hole (glowing portal)
@@ -312,11 +314,11 @@ class Chain:
                 for j in (12, 8, 4):                      # neon trail
                     _, tx, ty = p[max(0, k - j * 2)]
                     c.save()
-                    c.set_source_surface(spr, tx - 32, ty - 32)
+                    c.set_source_surface(spr, tx - spr.get_width() / 2, ty - spr.get_height() / 2)
                     c.paint_with_alpha(0.12 + 0.05 * (12 - j) / 4)
                     c.restore()
                 _, bx, by = p[k]
-                c.set_source_surface(spr, bx - 32, by - 32)
+                c.set_source_surface(spr, bx - spr.get_width() / 2, by - spr.get_height() / 2)
                 c.paint()
         self.surface.flush()
         return bytes(self.surface.get_data())
