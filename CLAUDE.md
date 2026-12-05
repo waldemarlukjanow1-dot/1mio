@@ -49,4 +49,7 @@
 - **Format 3 – 15-s-Satisfying-Tests** (2026-12-05): `render_satisfying.py` + `butterfly/satisfy/`
   (precision = Kachel-Sortiernetz, galton = Galton-Brett-Physik, marbling = Ebru-Marmorierung),
   exakt 900 Frames, nahtloser Loop; Auswertung `docs/SATISFYING_TESTS.md`.
+  **Plinko-Pyramide** (Nutzerwunsch nach Video 2): `butterfly/satisfy/plinko.py`, 24 Felder
+  x100 x75 x50 x30 x10 x9 x8 x7 x6 x5 x0 x0 | x0 x0 x5 … x100, immer nur 1 Ball, nächster erst nach Landung,
+  Score oben. Director wählt pro Ball echte Physik-Würfe aus einer Bibliothek (Mitte → Rand → x100-Finale).
 - Nach jedem Render `python3 tools/qa.py <video>` ausführen und den Kontaktbogen ansehen.
