@@ -56,4 +56,7 @@
   (100 50 25 15 10 5 3 2 1 1 0 0 | 0 0 1 1 2 3 5 10 15 25 50 100), Start 3 Bälle, „BALLS LEFT“-Zähler,
   Spannungskurve (`target_queue`: erst 1–2 bzw. 0 mit letztem Ball unterwegs, dann Wachstum, x100 bei ~32 s),
   danach natürliche Verteilung; langsamer Fall ~3,3 s; dunkle Neon-Galaxie.
+  **Plinko v2 (aktuell)** `butterfly/satisfy/plinko_chain.py`: KEINE Nullen (Mitte = 1), Bälle starten
+  NUR bei einer Landung – Feld N schickt genau N Bälle (Salve ab dem Landeframe), Start 1 Ball,
+  kleine Kugeln (R 6), Zähler „BALLS“ = alle losgeschickten Bälle; Regel wird im Test exakt geprüft.
 - Nach jedem Render `python3 tools/qa.py <video>` ausführen und den Kontaktbogen ansehen.
