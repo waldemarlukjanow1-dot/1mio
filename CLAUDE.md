@@ -52,4 +52,8 @@
   **Plinko-Pyramide** (Nutzerwunsch nach Video 2): `butterfly/satisfy/plinko.py`, 24 Felder
   x100 x75 x50 x30 x10 x9 x8 x7 x6 x5 x0 x0 | x0 x0 x5 … x100, immer nur 1 Ball, nächster erst nach Landung,
   Score oben. Director wählt pro Ball echte Physik-Würfe aus einer Bibliothek (Mitte → Rand → x100-Finale).
+  **Plinko-Kettenreaktion** (`butterfly/satisfy/plinko_multi.py`, 43 s): Feldwert = neue Bälle
+  (100 50 25 15 10 5 3 2 1 1 0 0 | 0 0 1 1 2 3 5 10 15 25 50 100), Start 3 Bälle, „BALLS LEFT“-Zähler,
+  Spannungskurve (`target_queue`: erst 1–2 bzw. 0 mit letztem Ball unterwegs, dann Wachstum, x100 bei ~32 s),
+  danach natürliche Verteilung; langsamer Fall ~3,3 s; dunkle Neon-Galaxie.
 - Nach jedem Render `python3 tools/qa.py <video>` ausführen und den Kontaktbogen ansehen.
