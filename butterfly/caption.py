@@ -40,6 +40,7 @@ LOOKS = {
     "meow_bubblegum": "bubblegum colours",
     "fahh_prism": "prism colours",
     "elevator_lounge": "lounge colours",
+    "circle_teal_ruby": "teal and ruby",
     "elevator_loop": "lounge colours",
     "feelgood_prism": "colour-cycling ring",
     "feelgood_tones": "colour-cycling ring",

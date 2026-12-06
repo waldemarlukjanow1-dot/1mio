@@ -427,5 +427,18 @@
       "#fyp"
     ],
     "melody": ""
+  },
+  {
+    "video": "circle_teal_ruby_s12.mp4",
+    "hook": "It took {free} seconds to break {rings} rings.",
+    "description": "It took 37 seconds to break 11 rings. The outer rings spin faster. Team Teal or team Ruby?",
+    "hashtags": [
+      "#satisfying",
+      "#bouncingball",
+      "#rings",
+      "#plop",
+      "#hallofthemountainking"
+    ],
+    "melody": "In the Hall of the Mountain King"
   }
 ]
