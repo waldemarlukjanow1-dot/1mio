@@ -27,12 +27,6 @@ POOLS = {
         "One tiny miss and it is over.",
         "Physics did not have to go this hard.",
     ],
-    "middles": [
-        "A hammer near-miss, a domino run and a jump into the cup - all real physics.",
-        "Every bounce, every domino, every click is simulated, nothing is faked.",
-        "Chain reaction from top to bottom, one perfect landing at the end.",
-        "Rolling, swinging, falling, flying - and then the slow motion.",
-    ],
     "ctas": [
         "Did you think it would make it?",
         "Rate the landing 1-10.",
@@ -40,8 +34,21 @@ POOLS = {
         "Which part got you - the hammer or the jump?",
     ],
     "core_tags": ["#satisfying", "#marblerun", "#chainreaction", "#physics", "#oddlysatisfying"],
-    "extra_tags": ["#parkour", "#asmr", "#domino", "#rubegoldberg", "#simulation", "#fyp", "#satisfyingvideo",
-                   "#ballrun", "#marble"],
+    "extra_tags": ["#parkour", "#asmr", "#simulation", "#fyp", "#satisfyingvideo", "#ballrun", "#marble"],
+}
+BY_MODE = {
+    "2d": {"middles": [
+        "A hammer near-miss, a domino run and a jump into the cup - all real physics.",
+        "Every bounce, every domino, every click is simulated, nothing is faked.",
+        "Chain reaction from top to bottom, one perfect landing at the end.",
+        "Rolling, swinging, falling, flying - and then the slow motion.",
+    ], "tags": ["#2danimation", "#gamephysics", "#domino", "#rubegoldberg"]},
+    "3d": {"middles": [
+        "A steep drop, a banked turn, a full loop, a swinging blade - and then the jump.",
+        "Real rolling physics: the turns are banked exactly for its speed, the loop holds it upside down.",
+        "Neon track, one chrome ball, one shot at the cup.",
+        "The blade misses by a hair, the loop holds, and the jump decides everything.",
+    ], "tags": ["#3danimation", "#cgi", "#neon", "#rollercoaster"]},
 }
 
 
@@ -62,8 +69,8 @@ def main():
         story = {"format": "parkour3d", "landing_s": round(rd.v_land, 2)}
     out = ROOT / "output" / f"{name}.mp4"
     encode(rd.frame, mixer, out)
-    pools = dict(POOLS, extra_tags=POOLS["extra_tags"] + (["#3danimation", "#blender3d"] if mode == "3d"
-                                                          else ["#2danimation", "#gamephysics"]))
+    m = BY_MODE["3d" if mode == "3d" else "2d"]
+    pools = dict(POOLS, middles=m["middles"], extra_tags=POOLS["extra_tags"] + m["tags"])
     cap = make_caption(story, None, name, music=False, pools=pools)
     (ROOT / "output" / f"{name}_caption.txt").write_text(caption_text(cap) + "\n")
     print(f"{out}  ({time.time() - t0:.0f} s)")

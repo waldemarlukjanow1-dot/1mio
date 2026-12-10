@@ -64,3 +64,7 @@
   Zähler unter der oberen Leiste; Einstieg mitten im ersten Fall (erste Landung ~1 s), zwei x100 (22 s, 29 s).
   Ab jetzt bei ALLEN Formaten diese Sicherheitszonen einhalten.
 - Nach jedem Render `python3 tools/qa.py <video>` ausführen und den Kontaktbogen ansehen.
+- **Format 4 – Ball-Parkour** (2026-12-10, 15-s-Proben): `render_parkour.py 2d|3d` + `butterfly/parkour/`
+  (2D: pymunk „Domino Drop Tower“; 3D: moderngl/EGL „Neon Rail Run“ mit Rollphysik, Steilkurven, Looping,
+  Pendel, Sprung in Becher). System, Bewertung, Quellen, Lernspeicher: `docs/PARKOUR_SYSTEM.md` –
+  nach Nutzer-Feedback dort den Feedback-Log ergänzen. Ausgabe-Namen `NN_Titel.mp4`.
