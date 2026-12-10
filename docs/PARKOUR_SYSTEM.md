@@ -66,4 +66,17 @@ tiefen Pendel-Fahrt, Sprung-Dolly auf den Becher, Orbit). ~0,2 s/Frame → 3,3 m
 - 3D: Kugel am Start in eine Startrampe mit Tor setzen (Bild 0 ruhiger), Becher-Material goldener,
   Pendel noch näher (≤ 0,1 s), optional zweite Kugel als Rennen (Konzept 8).
 - Beide: Aufrufe/Verweildauer nach dem Posten hier eintragen → Gewichte der Bewertung anpassen.
-- Feedback-Log: _(leer – nach Nutzer-Rückmeldung füllen)_
+- Feedback-Log:
+  - 2026-12-10 (Probe): **3D gefällt**. Besonders gut: der kurze Wechsel zu „2D“ (Looping-Seitenansicht) →
+    öfter einbauen. Wünsche für das volle Video: 39–48 s, sofortiger Hook, nicht alles vorwegnehmen,
+    **keine Schrift**, **leise Sounds** (auch am Ziel; Nutzer legt oft Musik darunter), Kugel weniger spiegelnd.
+
+## Volles Video (Format 4, v1) – `render_parkour_film.py`
+- Kurs `butterfly/parkour/course3d.py`: 3 Schienen, verbunden durch echte Sprünge (nächste Schiene startet
+  tangential auf der Flugbahn). Elemente: Klinge im 1. Sekundenbruchteil, Abwärts-Spirale 360°, Sprung 1,
+  Looping, Kettenlift (Mitnehmer, trägt über die Kuppe), Zickzack-Wand, Sprung 2, Wellen, 3-Klingen-Parcours,
+  S-Steilkurven, Lift 2, große Abfahrt, Looping 2, Final-Sprung in Becher (Zeitlupe). Normalkraft überall > 0.
+- Renderer `film3d.py`: harte Schnitte zwischen 3D-Kameras und **2D-Einstellungen** (orthografisch seitlich /
+  von oben mit Schnittebene, damit nichts die Kugel verdeckt): Spirale (oben), Sprung 1, Looping, Lift,
+  Zickzack, Looping 2. Becher erst im Finale sichtbar. Matte Keramik-Kugel mit Ringen (u_reflect 0.35).
+- Ton leise (Peak 0.42, keine lauten Treffer, Ziel = leises Klopfen + zwei zarte Glasklänge).

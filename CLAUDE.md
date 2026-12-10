@@ -68,3 +68,6 @@
   (2D: pymunk „Domino Drop Tower“; 3D: moderngl/EGL „Neon Rail Run“ mit Rollphysik, Steilkurven, Looping,
   Pendel, Sprung in Becher). System, Bewertung, Quellen, Lernspeicher: `docs/PARKOUR_SYSTEM.md` –
   nach Nutzer-Feedback dort den Feedback-Log ergänzen. Ausgabe-Namen `NN_Titel.mp4`.
+  **Volles Video (Nutzerwunsch 2026-12-10)**: `render_parkour_film.py` (3D, 39–48 s, `course3d.py` + `film3d.py`):
+  öfter kurz in **2D** wechseln (orthografische Seiten-/Draufsicht), sofortiger Hook, nicht alles vorwegnehmen,
+  **keine Schrift im Video**, **leise Sounds** (auch am Ziel), Kugel matt (wenig Spiegelung).
