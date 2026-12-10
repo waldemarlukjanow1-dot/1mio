@@ -466,5 +466,18 @@
       "#cgi"
     ],
     "melody": null
+  },
+  {
+    "video": "03_Neon_Gauntlet_3D",
+    "hook": "Spirals, loops, blades and one last jump.",
+    "description": "Spirals, loops, blades and one last jump. Blades, a spiral, two loops, two lifts, a zig-zag wall and three jumps - every move is real rolling physics. Which part was the closest call?",
+    "hashtags": [
+      "#physics",
+      "#3danimation",
+      "#simulation",
+      "#ballrun",
+      "#cgi"
+    ],
+    "melody": null
   }
 ]
