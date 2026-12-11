@@ -1,55 +1,55 @@
 {
-  "_comment": "Format 5 - Jingle Wall (musical wall parkour). Every bar hit = next note of Jingle Bells. See docs/WALLRUN_SYSTEM.md",
-  "seed": 11,
-  "song": "jingle_bells_full",
-  "lead": 0.25,
-  "gravity": 10.0,
-  "start_velocity": [
-    0.9,
-    -3.2
+ "_comment": "Format 5 - Jingle Wall (musical wall parkour). Every bar hit = next note of Jingle Bells. See docs/WALLRUN_SYSTEM.md",
+ "seed": 23,
+ "song": "jingle_bells_full",
+ "lead": 0.25,
+ "gravity": 10.0,
+ "start_velocity": [
+  0.9,
+  -3.2
+ ],
+ "ball": {
+  "radius": 0.1,
+  "restitution": 0.72,
+  "friction": 0.3,
+  "inertia": 0.4
+ },
+ "course": {
+  "band": 1.15,
+  "bar_thick": 0.14,
+  "bar_depth": 0.36,
+  "bar_len": [
+   0.8,
+   0.52
   ],
-  "ball": {
-    "radius": 0.1,
-    "restitution": 0.72,
-    "friction": 0.3,
-    "inertia": 0.4
-  },
-  "course": {
-    "band": 1.15,
-    "bar_thick": 0.15,
-    "bar_depth": 0.36,
-    "bar_len": [
-      0.8,
-      0.52
-    ],
-    "margin": 0.035,
-    "drop_rate": 1.15,
-    "speed": [
-      2.0,
-      4.3
-    ],
-    "zigzag": 0.3,
-    "beam": 24
-  },
-  "box": {
-    "half_width": [
-      0.2,
-      0.26,
-      0.32
-    ],
-    "height": 0.34,
-    "restitution": 0.38
-  },
-  "camera": {
-    "fovy": 40.0,
-    "dist": 5.3,
-    "pitch": 19.0,
-    "yaw": -21.0,
-    "roll": 6.0
-  },
-  "sun_dir": [
-    -0.52,
-    0.56,
-    0.64
-  ]
+  "margin": 0.035,
+  "drop_rate": 1.0,
+  "speed": [
+   2.0,
+   4.3
+  ],
+  "zigzag": 0.3,
+  "beam": 24
+ },
+ "box": {
+  "half_width": [
+   0.2,
+   0.26,
+   0.32
+  ],
+  "height": 0.34,
+  "restitution": 0.38
+ },
+ "camera": {
+  "fovy": 40.0,
+  "dist": 5.3,
+  "pitch": 19.0,
+  "yaw": -21.0,
+  "roll": 6.0
+ },
+ "sun_dir": [
+  -0.52,
+  0.56,
+  0.64
+ ]
 }

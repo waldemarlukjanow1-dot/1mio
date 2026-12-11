@@ -72,3 +72,8 @@
   Varianten: `neon_gauntlet` (03), `sunset_sprint` (04) – Aufruf `render_parkour_film.py <name> <variante>`;
   öfter kurz in **2D** wechseln (orthografische Seiten-/Draufsicht), sofortiger Hook, nicht alles vorwegnehmen,
   **keine Schrift im Video**, **leise Sounds** (auch am Ziel), Kugel matt (wenig Spiegelung).
+- **Format 5 – Jingle Wall** (2026-12-11, nach Referenz-Bildschirmaufnahme): `render_wallrun.py [name] [preset]`
+  + `butterfly/parkour/wallrun.py` (musikgesteuerter Planer: jede Melodie-Note = ein Aufprall, Balken werden
+  exakt dorthin gesetzt, wo der Ball zur Notenzeit ist; unabhängige Physik-Verifikation) + `wallrender.py`
+  (cremefarbene Wand, verschneite Farbbalken, Glasmurmel, Fensterlicht, Deko, Geschenkbox-Finale, Kamera ohne Schnitte).
+  Preset `presets/wallrun_jingle.json`, Doku + QC: `docs/WALLRUN_SYSTEM.md`. Jingle Bells = gemeinfrei, selbst synthetisiert.
