@@ -38,3 +38,16 @@ Darunter nur ein sehr leiser Pad-Teppich (Cmaj9 → Am7 → Fmaj7 → G6). Alles
 | `light_dir`, `hue0/hue1`, `reflection` | Licht, Farbverlauf der Kugeln, Bodenspiegelung |
 
 ## Qualitätsbericht
+
+### Video 06 – `06_Pendulum_Wave.mp4` (2026-12-11, Preset `pendulum_wave.json`)
+| # | Prüfpunkt | Ergebnis |
+|---|---|---|
+| 1 | Format | 1080×1920, 60 fps, H.264 + AAC, 2520 Frames = 42,00 s ✅ |
+| 2 | Physik | RK4 vs. exakte Lösung: max. Abweichung 3·10⁻¹⁰ mm, Energiedrift 6·10⁻¹⁴ ✅ |
+| 3 | Schleife | nach 42 s alle Kugeln zurück: Fehler 8·10⁻¹² mm; Kamera nur Ganzperioden → Bild 2519 → Bild 0 nahtlos ✅ |
+| 4 | Ton-Sync | 376 Lichtschranken-Töne, analytische Zeiten = RK4-Nulldurchgänge (Fehler 3·10⁻⁹ ms) ✅ |
+| 5 | Sicherheitszonen | Kugeln immer in x 229–849, y 175–1487 (0 Verstöße) ✅ |
+| 6 | Keine Schrift | ✅ |
+| 7 | Audio leise | Mittel −24,0 dB, Spitze −1,9 dB (lauteste Stelle = Akkord bei der Linie) ✅ |
+| 8 | Hook | Start 1,25 s vor der perfekten Linie → Kugeln laufen sofort sichtbar zusammen ✅ |
+| 9 | Muster | Linie → Schlange → 2/3/4 Reihen → Chaos → zurück zur Linie (Kontaktbogen geprüft) ✅ |

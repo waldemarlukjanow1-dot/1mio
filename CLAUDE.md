@@ -77,3 +77,7 @@
   exakt dorthin gesetzt, wo der Ball zur Notenzeit ist; unabhängige Physik-Verifikation) + `wallrender.py`
   (cremefarbene Wand, verschneite Farbbalken, Glasmurmel, Fensterlicht, Deko, Geschenkbox-Finale, Kamera ohne Schnitte).
   Preset `presets/wallrun_jingle.json`, Doku + QC: `docs/WALLRUN_SYSTEM.md`. Jingle Bells = gemeinfrei, selbst synthetisiert.
+- **Format 6 – Pendelwelle** (2026-12-11, „komplett neues Konzept“): `render_pendulum.py [name] [preset]` +
+  `butterfly/pendulum/` (exakte Pendelphysik mit elliptischen Funktionen, RK4-Verifikation; 16 Leuchtkugeln,
+  Pendel k macht in 42 s genau 16+k Schwingungen → nahtlose Schleife; Lichtschranke spielt Pentatonik-Ton je Durchgang).
+  Preset `presets/pendulum_wave.json`, Doku + QC `docs/PENDULUM_SYSTEM.md`. Dunkles Studio, Draufsicht schräg.
