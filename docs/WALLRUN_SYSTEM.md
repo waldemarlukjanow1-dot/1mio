@@ -61,4 +61,22 @@ Leises gummiartiges „Tok“ unter jedem Treffer, weicher Plumps im Karton, lei
 
 ## 5. Qualitätsbericht
 
-Wird bei jedem Render ergänzt (siehe unten).
+### Video 05 – `05_Jingle_Wall_3D.mp4` (2026-12-11, Preset `wallrun_jingle.json`, Seed 23)
+
+| # | Prüfpunkt | Ergebnis |
+|---|-----------|----------|
+| 1 | Format | 1080×1920, 60 fps, H.264 + AAC, 2618 Frames = 43,63 s ✅ |
+| 2 | Physik-Treffer | unabhängige Simulation (dt 1/2000 s + Bisektion): 113/113 Aufpralle, Reihenfolge korrekt ✅ |
+| 3 | Musik-Sync | max. Zeitfehler Aufprall↔Note 1,4·10⁻⁶ ms (Ton und Bild aus derselben Zeitachse) ✅ |
+| 4 | Keine Durchdringung | Abstand Ball↔Balken ≥ R+0,035 außerhalb der Kontakte (Planer-Prüfung) ✅ |
+| 5 | Realistische Bewegung | g=10, e=0,72, Reibung 0,3, Spin; Balken wackeln beim Treffer gedämpft ✅ |
+| 6 | Kamera | durchgehende Verfolgung, keine Schnitte, Ball immer in x 210–870 / y 470–1330 ✅ |
+| 7 | Sicherheitszonen | Ball & Balken-Fokus nie rechts > 940 bzw. unter 1500 ✅ |
+| 8 | Keine Schrift | ✅ |
+| 9 | Audio | Musik dominiert, SFX leise; Mittel −16,7 dB, Spitze −1,4 dB, kein Clipping ✅ |
+| 10 | Hook | Ball fällt ab Frame 0, erster Treffer nach <0,5 s ✅ |
+| 11 | Finale | letzter Ton = Landung in der Geschenkbox, Ball bleibt liegen ✅ |
+| 12 | Loop | 0,43-s-Kamera-Rücklauf mit Bewegungsunschärfe zum identischen Startbild, Audio nahtlos gewrappt ✅ |
+
+Hinweis: Die Referenzaufnahme hatte keine Tonspur. Jingle Bells (J. Pierpont, 1857, gemeinfrei) ist komplett
+im Code synthetisiert – keine fremden Aufnahmen.
