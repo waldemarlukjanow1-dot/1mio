@@ -392,7 +392,7 @@ class Planner:
             return None
         cost += 4.0 * (max(0, lo - sp) + max(0, sp - hi)) ** 2 + 0.6 * max(0, lo + 0.5 - sp)
         dy = p_next[1] - node.p[1]
-        cost += 5.0 * (dy + c["drop_rate"] * dt) ** 2 / max(dt, 0.3)
+        cost += 2.5 * (dy + c["drop_rate"] * dt) ** 2 / max(dt, 0.3)
         apex = float(np.max(S[:, 2])) - max(node.p[1], p_next[1])
         cost += 0.6 * max(0.0, apex - 0.9) ** 2
         cost += 0.8 * max(0.0, abs(v_out[0]) - 1.5) ** 2
@@ -429,7 +429,7 @@ class Planner:
                 used.pop()
                 i -= 1
                 backtracks += 1
-                if backtracks > 2000:
+                if backtracks > 5000:
                     raise RuntimeError("planner: too many backtracks")
                 continue
             last = i == nN - 1
