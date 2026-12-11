@@ -60,14 +60,72 @@ FS = FS.replace("uniform mat3 u_ballrot;", "uniform mat3 u_ballrot; uniform floa
 assert "u_reflect;" in FS and "ceramic" in FS
 
 
+NEON = {
+    "ball_base": (0.90, 0.90, 0.92), "ball_cap": (1.0, 0.42, 0.33), "ball_ring": (0.10, 0.12, 0.22),
+    "ball_fill": (0.30, 0.28, 0.34),
+    "env_lo": (0.05, 0.02, 0.10), "env_hi": (0.20, 0.06, 0.32), "env_band": (1.0, 0.35, 0.75),
+    "env_top": (0.25, 0.85, 1.0), "env_strip": (0.3, 0.9, 1.0),
+    "floor": (0.025, 0.02, 0.04), "grid": (0.45, 0.15, 0.75), "grid5": (0.2, 0.8, 1.0),
+    "sun_col": (1.0, 0.93, 0.85), "sun_dir": (-0.35, -1.0, -0.25),
+    "sky_top": (0.03, 0.01, 0.07), "sky_mid": (0.16, 0.04, 0.24), "sky_hor": (0.45, 0.10, 0.40),
+    "fog": (0.10, 0.03, 0.14),
+    "track": (0.16, 0.17, 0.22), "shell": (0.08, 0.08, 0.11), "rib": (0.35, 0.36, 0.45), "sup": (0.12, 0.12, 0.16),
+    "chain": (0.4, 0.4, 0.45), "pusher": (1.0, 0.55, 0.15), "cup": (1.0, 0.66, 0.16),
+    "neon_hues": [0.50, 0.80, 0.05], "neon_span": 0.18, "neon_sat": 0.85, "neon_emit": 2.4, "arch_shift": 0.4,
+    "spark_hues": [0.12, 0.52, 0.9, 0.14], "track_metal": 0.85,
+}
+SUNSET = dict(NEON, **{
+    "ball_base": (0.07, 0.09, 0.17), "ball_cap": (0.15, 0.80, 0.75), "ball_ring": (1.0, 0.74, 0.30),
+    "ball_fill": (0.55, 0.45, 0.42),
+    "env_lo": (0.22, 0.09, 0.08), "env_hi": (0.30, 0.20, 0.40), "env_band": (1.0, 0.55, 0.25),
+    "env_top": (1.0, 0.85, 0.60), "env_strip": (1.0, 0.75, 0.50),
+    "floor": (0.09, 0.05, 0.045), "grid": (0.75, 0.35, 0.15), "grid5": (1.0, 0.70, 0.35),
+    "sun_col": (1.0, 0.80, 0.60), "sun_dir": (-0.62, -0.68, -0.38),
+    "sky_top": (0.09, 0.06, 0.20), "sky_mid": (0.55, 0.20, 0.28), "sky_hor": (0.95, 0.45, 0.20),
+    "fog": (0.42, 0.18, 0.16),
+    "track": (0.72, 0.69, 0.67), "shell": (0.32, 0.27, 0.27), "rib": (0.85, 0.62, 0.35), "sup": (0.20, 0.13, 0.13),
+    "chain": (0.55, 0.5, 0.45), "pusher": (0.2, 0.9, 0.85), "cup": (0.25, 0.85, 0.80),
+    "neon_hues": [0.48, 0.42, 0.53], "neon_span": 0.06, "neon_sat": 0.75, "neon_emit": 2.0, "arch_shift": -0.37,
+    "spark_hues": [0.11, 0.48, 0.13, 0.08], "track_metal": 0.35,
+})
+TH = NEON
+
+
+def _v3(c):
+    return "vec3(%.3f, %.3f, %.3f)" % tuple(c)
+
+
+def shaders(th):
+    """Fragment + sky shader for a theme (literal colour swaps on the tested probe shaders)."""
+    fs = FS
+    for a, b in (("vec3(0.90, 0.90, 0.92)", _v3(th["ball_base"])), ("vec3(1.0, 0.42, 0.33)", _v3(th["ball_cap"])),
+                 ("vec3(0.10, 0.12, 0.22)", _v3(th["ball_ring"])), ("vec3(0.30, 0.28, 0.34)", _v3(th["ball_fill"])),
+                 ("vec3(0.05,0.02,0.10), vec3(0.20,0.06,0.32)", _v3(th["env_lo"]) + ", " + _v3(th["env_hi"])),
+                 ("vec3(1.0,0.35,0.75) * 1.6", _v3(th["env_band"]) + " * 1.6"),
+                 ("vec3(0.25,0.85,1.0) * 3.0", _v3(th["env_top"]) + " * 3.0"),
+                 ("vec3(0.3,0.9,1.0) * 2.2", _v3(th["env_strip"]) + " * 2.2"),
+                 ("base = vec3(0.025, 0.02, 0.04);", "base = " + _v3(th["floor"]) + ";"),
+                 ("vec3(0.45,0.15,0.75) * line * 0.6 + vec3(0.2,0.8,1.0) * line5 * 0.9",
+                  _v3(th["grid"]) + " * line * 0.6 + " + _v3(th["grid5"]) + " * line5 * 0.9"),
+                 ("vec3(1.0, 0.93, 0.85) * 1.5", _v3(th["sun_col"]) + " * 1.5")):
+        assert a in fs, a
+        fs = fs.replace(a, b)
+    sky = R3.FS_SKY
+    a = "vec3 top = vec3(0.03,0.01,0.07), mid = vec3(0.16,0.04,0.24), hor = vec3(0.45,0.10,0.40);"
+    assert a in sky
+    sky = sky.replace(a, "vec3 top = %s, mid = %s, hor = %s;" % (_v3(th["sky_top"]), _v3(th["sky_mid"]), _v3(th["sky_hor"])))
+    return fs, sky
+
+
 def hsv(h, s=0.85, v=1.0):
     return np.array(colorsys.hsv_to_rgb(h % 1.0, s, v))
 
 
 # ----------------------------------------------------------------------------- scene / physics data
 class Scene:
-    def __init__(self):
-        self.c = C.build_course()
+    def __init__(self, spec=None):
+        spec = spec or {}
+        self.c = C.build_course(spec.get("course", C.COURSE), spec.get("start", C.START), spec.get("v0", C.V0))
         c = self.c
         rec = c["rec"]
         self.rt = np.array([r[0] for r in rec])
@@ -137,7 +195,7 @@ def build_static(sc: Scene):
     out = {k: MeshData() for k in ("track", "shell", "neon", "ribs", "sup", "cup", "rim", "floor", "chain")}
     rc = 0.19
     allP = np.vstack([r["P"][::6] for r in c["rails"]])
-    hue0 = [0.50, 0.80, 0.05]
+    hue0 = TH["neon_hues"]
     for ri, r in enumerate(c["rails"]):
         step = 4
         P, Tt, U = r["P"][::step], r["T"][::step], r["U"][::step]
@@ -149,14 +207,15 @@ def build_static(sc: Scene):
         for j in range(15):
             ph = math.radians(PH0 + (180 - 2 * PH0) * j / 14)
             prof.append((rc * math.cos(ph), -rc * math.sin(ph), -math.cos(ph), math.sin(ph)))
-        sweep(out["track"], centres, frames, prof, lambda k: np.array([0.16, 0.17, 0.22]), 0.0)
+        sweep(out["track"], centres, frames, prof, lambda k: np.array(TH["track"]), 0.0)
         sweep(out["shell"], centres, frames, [(a * 1.12, b * 1.12, -na, -nb) for a, b, na, nb in prof],
-              lambda k: np.array([0.08, 0.08, 0.11]), 0.0)
+              lambda k: np.array(TH["shell"]), 0.0)
         for side in (PH0, 180 - PH0):
             ph = math.radians(side)
             lip = centres + rc * 1.06 * (math.cos(ph) * Rv - math.sin(ph) * U)
             sweep(out["neon"], lip, frames, circle_profile(0.024, 8),
-                  lambda k, ri=ri: hsv(hue0[ri] + 0.18 * k / n), 2.4, closed=True)
+                  lambda k, ri=ri: hsv(hue0[ri % len(hue0)] + TH["neon_span"] * k / n, TH["neon_sat"]),
+                  TH["neon_emit"], closed=True)
         for sv in np.arange(0.5, r["s"][-1] - 0.2, 0.5):
             p, t, u = rail_point(r, sv)
             cc = p + u * (rc - T3.BALL_R)
@@ -167,7 +226,7 @@ def build_static(sc: Scene):
                 d = math.cos(ph) * R_ - math.sin(ph) * u
                 pts.append(cc + d * rc * 1.16)
                 frs.append((d, t))
-            sweep(out["ribs"], pts, frs, circle_profile(0.017, 6), lambda k: np.array([0.35, 0.36, 0.45]), 0.25, closed=True)
+            sweep(out["ribs"], pts, frs, circle_profile(0.017, 6), lambda k: np.array(TH["rib"]), 0.25, closed=True)
         # supports (skip if another part of the track is below)
         last = -9.0
         for i in range(0, len(r["P"]), 10):
@@ -177,7 +236,7 @@ def build_static(sc: Scene):
             d_h = np.hypot(allP[:, 0] - top[0], allP[:, 2] - top[2])
             if np.any((d_h < 0.45) & (allP[:, 1] < top[1] - 0.3)):
                 continue
-            cylinder(out["sup"], top, [top[0], 0.0, top[2]], 0.04, np.array([0.12, 0.12, 0.16]))
+            cylinder(out["sup"], top, [top[0], 0.0, top[2]], 0.04, np.array(TH["sup"]))
             last = r["s"][i]
         # loop support legs
         for tg in ("loop", "loop2"):
@@ -186,14 +245,14 @@ def build_static(sc: Scene):
                 q0 = r["P"][li[0]] - r["U"][li[0]] * 0.4
                 q1 = r["P"][li[-1]] - r["U"][li[-1]] * 0.4
                 for q in (q0, q1):
-                    cylinder(out["sup"], q, [q[0], 0, q[2]], 0.05, np.array([0.12, 0.12, 0.16]))
+                    cylinder(out["sup"], q, [q[0], 0, q[2]], 0.05, np.array(TH["sup"]))
         # lift chain rail (bottom of the trough)
         li = [i for i, tg in enumerate(r["tags"]) if tg == "lift"]
         if li:
             seg = slice(li[0], li[-1] + 1, 4)
             cp = r["P"][seg] - r["U"][seg] * (T3.BALL_R - 0.015)
             sweep(out["chain"], cp, list(zip(np.cross(r["T"][seg], r["U"][seg]), r["U"][seg])),
-                  circle_profile(0.012, 6), lambda k: np.array([0.4, 0.4, 0.45]), 0.0, closed=True)
+                  circle_profile(0.012, 6), lambda k: np.array(TH["chain"]), 0.0, closed=True)
         # neon arches at key entries
         marks = []
         for i in range(1, len(r["tags"])):
@@ -206,12 +265,12 @@ def build_static(sc: Scene):
                 continue
             seen.add(tg)
             p, t, u = rail_point(r, sv)
-            torus_arc(out["neon"], p, np.cross(t, u), u, t, 0.48, 0.03, hsv(hue0[ri] + 0.4), 2.8)
+            torus_arc(out["neon"], p, np.cross(t, u), u, t, 0.48, 0.03, hsv(hue0[ri % len(hue0)] + TH["arch_shift"]), 2.8)
     # cup
     cx, cy, cz = sc.cup
     rim_y, floor_y = cy, cy - T3.CUP_DEPTH
     rin, rout = T3.CUP_R_IN, T3.CUP_R_IN + 0.06
-    gold = np.array([1.0, 0.66, 0.16])
+    gold = np.array(TH["cup"])
     for r_, nrm in ((rout, 1), (rin, -1)):
         verts, idx = [], []
         for j in range(65):
@@ -228,7 +287,7 @@ def build_static(sc: Scene):
         a = 2 * math.pi * j / 64
         verts.append(_vert(np.array([cx + rin * math.cos(a), floor_y, cz + rin * math.sin(a)]), np.array([0, 1.0, 0]), gold * 0.5, 0.0))
     out["cup"].add(verts, [x for j in range(64) for x in (0, j + 1, j + 2)])
-    cylinder(out["sup"], [cx, floor_y - 0.06, cz], [cx, 0, cz], 0.12, np.array([0.14, 0.14, 0.19]))
+    cylinder(out["sup"], [cx, floor_y - 0.06, cz], [cx, 0, cz], 0.12, np.array(TH["sup"]))
     pts, frs = [], []
     for j in range(65):
         a = 2 * math.pi * j / 64
@@ -237,14 +296,14 @@ def build_static(sc: Scene):
         frs.append((d, np.array([0, 1.0, 0])))
     sweep(out["rim"], pts, frs, circle_profile(0.03, 8), lambda k: gold, 2.2, closed=True)
     F = 120
-    out["floor"].add([_vert(np.array([x, 0, z]), np.array([0, 1.0, 0]), np.array([0.03, 0.02, 0.05]), 0.0)
+    out["floor"].add([_vert(np.array([x, 0, z]), np.array([0, 1.0, 0]), np.array(TH["floor"]), 0.0)
                       for x, z in ((-F, -F), (F, -F), (-F, F), (F, F))], [0, 2, 1, 1, 2, 3])
     return out
 
 
 def pusher_mesh():
     md = MeshData()
-    cylinder(md, [0, 0, -0.03], [0, 0, 0.03], 0.05, np.array([1.0, 0.55, 0.15]), emit=1.2, n=10)
+    cylinder(md, [0, 0, -0.03], [0, 0, 0.03], 0.05, np.array(TH["pusher"]), emit=1.2, n=10)
     return md
 
 
@@ -289,17 +348,62 @@ def make_shots(sc: Scene):
     return shots
 
 
+def make_shots_sunset(sc: Scene):
+    f = sc.first
+    L1, L2, L3 = sc.launch
+    D1, D2 = sc.land
+    pair = [b["t_pass"] for b in sc.blades[:2]]
+    gaunt = [b["t_pass"] for b in sc.blades[2:]]
+    lift1 = f("enter_lift")
+    lift2 = f("enter_lift", lift1 + 3)
+    loop1, loop2 = f("enter_loop"), f("enter_loop2")
+    helix = f("enter_helix")
+    return [
+        Shot(0.0, "side", h=1.9, axis="track"),              # 2D hook: racing at the kicker, jump in 1 s
+        Shot(D1 + 0.12, "hook", b=0),                        # blade pair from the front
+        Shot(pair[-1] + 0.3, "chase"),
+        Shot(loop1 - 0.2, "side", h=2.05, axis="loop", tag="loop", rail=1, fixed=True),   # 2D double loop
+        Shot(loop2 - 0.1, "side", h=1.95, axis="loop", tag="loop2", rail=1, fixed=True),
+        Shot(loop2 + 1.4, "chase"),
+        Shot(lift1 + 0.3, "low"),
+        Shot(lift1 + 2.4, "side", h=1.7, axis="track"),     # 2D lift
+        Shot(helix + 0.2, "chase"),
+        Shot(helix + 2.6, "top"),                            # 2D spiral from above
+        Shot(L2 - 0.6, "side", h=1.9, axis="flight"),        # 2D big gap jump
+        Shot(D2 + 0.3, "chase"),
+        Shot(gaunt[0] - 0.9, "low"),                         # 4-blade gauntlet
+        Shot(gaunt[-1] + 0.45, "chase"),
+        Shot(lift2 + 0.8, "wide"),
+        Shot(lift2 + 3.2, "chase"),
+        Shot(L3 - 0.45, "jump"),
+        Shot(sc.t_cup + 0.35, "cup"),
+    ]
+
+
+VARIANTS = {
+    "neon_gauntlet": {"course": C.COURSE, "start": C.START, "v0": C.V0, "theme": NEON, "shots": make_shots,
+                      "slow": lambda sc: [(sc.launch[0] - 0.05, sc.land[0], 0.65), (sc.launch[2] - 0.05, sc.t_rim + 0.06, 0.5)]},
+    "sunset_sprint": {"course": C.COURSE_SUNSET, "start": C.START_SUNSET, "v0": C.V0_SUNSET, "theme": SUNSET,
+                      "shots": make_shots_sunset,
+                      "slow": lambda sc: [(sc.launch[1] - 0.05, sc.land[1], 0.65), (sc.launch[2] - 0.05, sc.t_rim + 0.06, 0.5)]},
+}
+
+
 # ----------------------------------------------------------------------------- renderer
 class Film:
-    def __init__(self):
-        self.sc = Scene()
+    def __init__(self, variant="neon_gauntlet"):
+        global TH
+        self.variant = VARIANTS[variant]
+        TH = self.variant["theme"]
+        self.sc = Scene(self.variant)
         sc = self.sc
+        fs, fs_sky = shaders(TH)
         ctx = self.ctx = moderngl.create_standalone_context(backend="egl")
         ctx.enable(moderngl.DEPTH_TEST | moderngl.PROGRAM_POINT_SIZE)
-        self.prog = ctx.program(vertex_shader=R3.VS, fragment_shader=FS)
+        self.prog = ctx.program(vertex_shader=R3.VS, fragment_shader=fs)
         self.sprog = ctx.program(vertex_shader=R3.VS_SHADOW, fragment_shader=R3.FS_SHADOW)
         self.pprog = ctx.program(vertex_shader=R3.VS_PTS, fragment_shader=R3.FS_PTS)
-        progs = {"sky": R3.FS_SKY, "bright": R3.FS_BRIGHT, "blur": R3.FS_BLUR, "final": R3.FS_FINAL}
+        progs = {"sky": fs_sky, "bright": R3.FS_BRIGHT, "blur": R3.FS_BLUR, "final": R3.FS_FINAL}
         quad = ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], np.float32).tobytes())
         self.qp, self.quads = {}, {}
         for k, fs in progs.items():
@@ -336,13 +440,12 @@ class Film:
         self.pts_vao = ctx.vertex_array(self.pprog, [(self.pts_buf, "3f 3f 1f", "in_pos", "in_col", "in_size")])
         allp = np.vstack([r["P"] for r in sc.c["rails"]] + [sc.cup[None, :], [[sc.cup[0], 0, sc.cup[2]]]])
         ctr = (allp.min(0) + allp.max(0)) / 2
-        self.sun = np.array([-0.35, -1.0, -0.25])
+        self.sun = np.array(TH["sun_dir"], float)
         self.sun /= np.linalg.norm(self.sun)
         ext = np.linalg.norm(allp.max(0) - allp.min(0)) / 2 + 1
         self.light = ortho(-ext, ext, -ext, ext, 1, 2 * ext + 40) @ look_at(ctr - self.sun * (ext + 20), ctr)
         # timing
-        L1, L3 = sc.launch[0], sc.launch[2]
-        self.slow = [(L1 - 0.05, sc.land[0], 0.65), (L3 - 0.05, sc.t_rim + 0.06, 0.5)]
+        self.slow = self.variant["slow"](sc)
         self.smap = self._time_map()
         self.v_cup = float(np.interp(sc.t_cup, self.smap, np.arange(len(self.smap)) / FPS))
         self.n_act = int((self.v_cup + 1.6) * FPS)
@@ -350,6 +453,8 @@ class Film:
         self.smap = self.smap[: self.n_act]
         self.cams = self._camera()
         self.sparks = R3.Renderer._make_sparks(self, n=110)
+        rng = np.random.default_rng(4)
+        self.sparks = [(v0, hsv(rng.choice(TH["spark_hues"]), 0.7), sz, dl) for v0, _, sz, dl in self.sparks]
 
     def _upload(self, name, md):
         v, i = md.arrays()
@@ -378,13 +483,13 @@ class Film:
     # ------------------------------------------------------------------ camera
     def _camera(self):
         sc = self.sc
-        shots = make_shots(sc)
+        shots = self.variant["shots"](sc)
         n = self.n_act
         eyes, tgts, hs, kinds = np.zeros((n, 3)), np.zeros((n, 3)), np.zeros(n), []
         seg_id = np.zeros(n, int)
         rails = sc.c["rails"]
         cupv = sc.cup
-        l3 = rails[2]["P"][-1]
+        l3 = rails[-1]["P"][-1]
         fl = cupv - l3
         fl[1] = 0
         fl /= np.linalg.norm(fl)
@@ -414,7 +519,7 @@ class Film:
             elif kind == "wide":
                 e, g = bp + r_ * 2.0 - t_ * 0.9 + np.array([0, 0.6, 0]), bp + t_ * 0.4
             elif kind == "hook":
-                b0 = sc.blades[0]
+                b0 = sc.blades[sh.kw.get("b", 0)]
                 bt = b0["T"] / np.linalg.norm(b0["T"])
                 bs = np.cross(bt, [0, 1.0, 0])
                 e = b0["P"] + bt * 3.1 + np.array([0, 0.85, 0]) + bs * 0.5
@@ -473,7 +578,7 @@ class Film:
         bp, brot, _ = sc.state(s)
         Mball = np.eye(4, dtype=np.float32)
         Mball[:3, 3] = bp
-        objs = [("floor", np.eye(4), 1, 0.0, 0.3, 1.0), ("track", np.eye(4), 0, 0.85, 0.85, 1.0),
+        objs = [("floor", np.eye(4), 1, 0.0, 0.3, 1.0), ("track", np.eye(4), 0, TH["track_metal"], 0.85, 1.0),
                 ("shell", np.eye(4), 0, 0.6, 0.5, 1.0), ("ribs", np.eye(4), 0, 0.6, 0.6, 1.0),
                 ("sup", np.eye(4), 0, 0.7, 0.5, 1.0), ("chain", np.eye(4), 0, 0.8, 0.6, 1.0),
                 ("neon", np.eye(4), 0, 0.0, 0.9, 1.0), ("cup", np.eye(4), 0, 0.55, 0.9, 1.0),
@@ -527,7 +632,7 @@ class Film:
         if fx and t_video >= self.v_cup:
             glow = 1.0 + 1.2 * math.exp(-(t_video - self.v_cup) * 2.0)
         self._set(self.prog, u_vp=vp, u_light=self.light, u_eye=np.array(eye, np.float32), u_sun=self.sun.astype(np.float32),
-                  u_shadow=0, u_ballrot=brot.T.astype(np.float32), u_fog=np.array([0.10, 0.03, 0.14], np.float32),
+                  u_shadow=0, u_ballrot=brot.T.astype(np.float32), u_fog=np.array(TH["fog"], np.float32),
                   u_time=t_video, u_cupglow=glow)
         for name, M, mode, metal, gloss, eg in objs:
             self._set(self.prog, u_model=np.asarray(M, np.float32), u_mode=mode, u_metal=metal, u_gloss=gloss,

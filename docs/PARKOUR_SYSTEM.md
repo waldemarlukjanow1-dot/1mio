@@ -80,3 +80,11 @@ tiefen Pendel-Fahrt, Sprung-Dolly auf den Becher, Orbit). ~0,2 s/Frame → 3,3 m
   von oben mit Schnittebene, damit nichts die Kugel verdeckt): Spirale (oben), Sprung 1, Looping, Lift,
   Zickzack, Looping 2. Becher erst im Finale sichtbar. Matte Keramik-Kugel mit Ringen (u_reflect 0.35).
 - Ton leise (Peak 0.42, keine lauten Treffer, Ziel = leises Klopfen + zwei zarte Glasklänge).
+
+## Variante 2 „Sunset Sprint“ (04, 2026-12-11) – `render_parkour_film.py <name> sunset_sprint`
+- Varianten-System: `film3d.VARIANTS` (Kurs + Start + v0 + Theme + Shotliste + Zeitlupen). Themes `NEON` / `SUNSET`
+  in `film3d.py`, Kurs `course3d.COURSE_SUNSET`. Neue Variante = neuer Kurs + Theme + `make_shots_*` eintragen.
+- Look: Abendhimmel (violett → gold), Porzellan-Schiene, türkise Neonkanten, dunkelblaue Kugel mit Goldringen,
+  türkiser Becher. Hook: 2D-Seitenansicht, Sprung schon nach 1,2 s. Danach Klingenpaar, Doppel-Looping (2D),
+  Lift, Spirale (2D von oben), Sprung 2 (2D, Zeitlupe), 4-Klingen-Gasse, Lift 2, Steilabfahrt, Finalsprung in Becher.
+- Nächstes Video wieder anderen Kurs/Look wählen (Abwechslungsregel).

@@ -69,5 +69,6 @@
   Pendel, Sprung in Becher). System, Bewertung, Quellen, Lernspeicher: `docs/PARKOUR_SYSTEM.md` –
   nach Nutzer-Feedback dort den Feedback-Log ergänzen. Ausgabe-Namen `NN_Titel.mp4`.
   **Volles Video (Nutzerwunsch 2026-12-10)**: `render_parkour_film.py` (3D, 39–48 s, `course3d.py` + `film3d.py`):
+  Varianten: `neon_gauntlet` (03), `sunset_sprint` (04) – Aufruf `render_parkour_film.py <name> <variante>`;
   öfter kurz in **2D** wechseln (orthografische Seiten-/Draufsicht), sofortiger Hook, nicht alles vorwegnehmen,
   **keine Schrift im Video**, **leise Sounds** (auch am Ziel), Kugel matt (wenig Spiegelung).

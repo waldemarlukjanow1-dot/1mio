@@ -296,3 +296,52 @@ if __name__ == "__main__":
     print("bbox", allP.min(0).round(2), allP.max(0).round(2))
     print("clearance", clearance(c))
     print("blades", [(round(b["t_pass"], 2)) for b in c["blades"]])
+
+
+# ---------------------------------------------------------------------------- variant 2: "Sunset Sprint"
+COURSE_SUNSET = [
+    # A: hook - the ball is already racing at a kicker and jumps a gap within the first second
+    ([("pitch", {"r": 2.6, "ang": -28}),
+      ("straight", {"len": 1.0}),
+      ("pitch", {"r": 1.8, "ang": 40, "tag": "kicker"})], {"drop": 1.0}),
+    # B: blade pair, double loop, lift, long 540 deg spiral, kicker -> big gap
+    ([("level", {"r": 2.4}),
+      ("straight", {"len": 0.6}),
+      ("straight", {"len": 2.6, "tag": "blade", "blades": [(0.3, 0.12), (0.72, -0.14)]}),
+      ("yaw", {"r": 3.0, "ang": 90, "drop": 0.5}),
+      ("straight", {"len": 1.0}),
+      ("loop", {"r": 1.0, "shift": 0.75}),
+      ("straight", {"len": 0.5}),
+      ("loop", {"r": 0.9, "shift": 0.75, "tag": "loop2"}),
+      ("straight", {"len": 1.0}),
+      ("yaw", {"r": 3.2, "ang": -120, "drop": 0.4}),
+      ("straight", {"len": 0.4}),
+      ("pitch", {"r": 2.5, "ang": 30}),
+      ("straight", {"len": 7.0, "tag": "lift"}),
+      ("pitch", {"r": 3.5, "ang": -30, "tag": "lift"}),
+      ("straight", {"len": 0.6}),
+      ("yaw", {"r": 2.6, "ang": 360, "drop": 3.0, "tag": "helix"}),
+      ("straight", {"len": 1.0}),
+      ("pitch", {"r": 1.6, "ang": 24, "tag": "kicker"})], {"drop": 0.8}),
+    # C: humps, 4-blade gauntlet, S-curves, lift 2, steep drop, final kicker -> cup
+    ([("level", {"r": 2.4}),
+      ("straight", {"len": 0.6}),
+      ("pitch", {"r": 8.0, "ang": 9}), ("pitch", {"r": 8.0, "ang": -18}), ("pitch", {"r": 8.0, "ang": 9}),
+      ("straight", {"len": 5.0, "tag": "blade", "blades": [(0.15, 0.13), (0.38, -0.15), (0.62, 0.11), (0.85, -0.12)]}),
+      ("yaw", {"r": 3.0, "ang": 110, "drop": 0.5}),
+      ("yaw", {"r": 3.0, "ang": -110, "drop": 0.5}),
+      ("straight", {"len": 0.4}),
+      ("pitch", {"r": 2.5, "ang": 30}),
+      ("straight", {"len": 6.0, "tag": "lift"}),
+      ("pitch", {"r": 3.5, "ang": -30, "tag": "lift"}),
+      ("straight", {"len": 0.4}),
+      ("pitch", {"r": 2.6, "ang": -40}),
+      ("straight", {"len": 3.4}),
+      ("pitch", {"r": 2.6, "ang": 40}),
+      ("straight", {"len": 1.2}),
+      ("yaw", {"r": 3.4, "ang": 80, "drop": 0.5}),
+      ("straight", {"len": 0.8}),
+      ("pitch", {"r": 1.8, "ang": 26, "tag": "kicker"})], {"cup": 1.5}),
+]
+START_SUNSET = np.array([0.0, 10.0, 0.0])
+V0_SUNSET = 2.6
