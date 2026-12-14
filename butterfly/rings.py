@@ -624,6 +624,60 @@ def harp(freq: float, sr: int, dur: float = 2.2, bright: float = 0.55) -> np.nda
     return out
 
 
+def kalimba(freq: float, sr: int, dur: float = 1.6) -> np.ndarray:
+    """Thumb-piano tine: strong fundamental, the typical high inharmonic tine partials (~5.9x, ~16.4x)
+    that die fast, plus a tiny wooden 'thumb' click. Warm, round, clearly pitched."""
+    t = np.arange(int(dur * sr)) / sr
+    out = np.sin(2 * np.pi * freq * t) * np.exp(-t * 2.6)
+    out += 0.22 * np.sin(2 * np.pi * freq * 5.93 * t) * np.exp(-t * 16)
+    out += 0.06 * np.sin(2 * np.pi * freq * 16.4 * t) * np.exp(-t * 40)
+    out += 0.10 * np.sin(2 * np.pi * freq * 2.0 * t) * np.exp(-t * 7)
+    rng = np.random.default_rng(int(freq))
+    click = rng.standard_normal(int(0.006 * sr))
+    click = np.convolve(click, np.ones(8) / 8, "same") * np.exp(-np.arange(len(click)) / sr * 900)
+    out[:len(click)] += click * 0.25
+    return out * np.minimum(1.0, t / 0.0015)
+
+
+def crystal(root_hz: float, sr: int, seed: int = 0) -> np.ndarray:
+    """Ring breaks: a short glassy shimmer (inharmonic bell partials, slightly detuned) over a soft air burst."""
+    rng = np.random.default_rng(seed)
+    t = np.arange(int(1.4 * sr)) / sr
+    out = np.zeros_like(t)
+    for ratio, amp, dec in ((2.0, 0.55, 4.0), (2.76, 0.45, 5.5), (4.07, 0.35, 7.0), (5.40, 0.25, 9.0),
+                            (6.85, 0.18, 12.0), (8.93, 0.12, 16.0)):
+        f = root_hz * ratio * (1 + rng.normal(0, 0.003))
+        start = rng.uniform(0, 0.025)                  # tiny shards one after another
+        tt = np.clip(t - start, 0, None)
+        out += amp * np.sin(2 * np.pi * f * tt) * np.exp(-tt * dec) * (t >= start)
+    n = rng.standard_normal(len(t))
+    n = n - np.convolve(n, np.ones(5) / 5, "same")      # bright air
+    out += n * 0.12 * np.exp(-t * 45)
+    return out * np.minimum(1.0, t / 0.001)
+
+
+def fanfare(root_midi: int, sr: int) -> np.ndarray:
+    """Winner: rising kalimba arpeggio -> sparkling major chord with a soft low 'boom'."""
+    dur = 3.0
+    n = int(dur * sr)
+    out = np.zeros(n)
+
+    def add(sig, t0, g):
+        i = int(t0 * sr)
+        j = min(n, i + len(sig))
+        out[i:j] += sig[: j - i] * g
+    for k, iv in enumerate((0, 4, 7, 12, 16, 19)):
+        add(kalimba(midi_hz(root_midi + iv), sr, 1.8), k * 0.075, 0.55)
+    tc = 6 * 0.075 + 0.05
+    for iv in (12, 16, 19, 24):
+        add(kalimba(midi_hz(root_midi + iv), sr, 2.4), tc, 0.35)
+    add(crystal(midi_hz(root_midi + 12), sr, seed=5), tc, 0.35)
+    t = np.arange(int(1.2 * sr)) / sr
+    boom = np.sin(2 * np.pi * (55 + 40 * np.exp(-t * 20)) * t) * np.exp(-t * 4.5) * np.minimum(1, t / 0.004)
+    add(boom, tc, 0.5)
+    return out
+
+
 def plop(sr: int) -> np.ndarray:
     """Soft 'plop' for a disappearing ring: short sine with a fast downward pitch glide."""
     n = int(0.11 * sr)
@@ -684,6 +738,8 @@ def soundtrack(cfg: dict, res: dict, duration: float, path: str) -> dict:
             k += 1
             if voice == "harp":
                 put(harp(midi_hz(note), sr), t, 0.5)
+            elif voice == "kalimba":
+                put(kalimba(midi_hz(note), sr), t, 0.5)
             elif voice == "sample":  # user sample, tuned to the melody note (sampler-style)
                 semis = max(-a["pitch_range"], min(a["pitch_range"], note - center))
                 put(repitch(sample, semis), t, 0.6)
@@ -692,6 +748,8 @@ def soundtrack(cfg: dict, res: dict, duration: float, path: str) -> dict:
         elif kind == "break":
             if a.get("break_sound", "chime") == "plop":
                 put(plop(sr), t, 0.45)
+            elif a.get("break_sound") == "crystal":     # glassy shimmer, pitched to the melody key
+                put(crystal(midi_hz(mel[0] + shift), sr, seed=int(t * 1000)), t, 0.32)
             elif a.get("break_sound") == "sample":    # same plop, an octave deeper = 'ring gone'
                 put(repitch(sample, -12), t, 0.7)
             else:
@@ -701,7 +759,9 @@ def soundtrack(cfg: dict, res: dict, duration: float, path: str) -> dict:
                 m = int(0.35 * sr)
                 put(rng.standard_normal(m) * np.exp(-np.arange(m) / sr * 14) * 0.08, t, 1.0)
         elif kind == "free":
-            if a.get("winner_sound"):
+            if a.get("winner_sound") == "fanfare":
+                put(fanfare(mel[0] + shift - 12, sr), t, float(a.get("winner_gain", 0.9)))
+            elif a.get("winner_sound"):
                 from .audio import load_sample
                 win = load_sample(a["winner_sound"], sr, thresh_db=-50)
                 sp = float(a.get("winner_speed", 1.0))

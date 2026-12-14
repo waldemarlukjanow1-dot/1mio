@@ -15,3 +15,4 @@ Stimme neu erzeugen: `pip install piper-tts`, Modell `en_US-joe-medium.onnx` (+ 
 huggingface.co/rhasspy/piper-voices laden, dann
 `echo 'Jupiter!' | python3 -m piper -m en_US-joe-medium.onnx -f jupiter_voice.wav`.
 Nicht `lessac` verwenden: dessen Datensatz-Lizenz erlaubt nur nichtkommerzielle Nutzung.
+| kalimba / crystal / fanfare | im Code synthetisiert (`butterfly/rings.py`) | eigene Klänge, frei |

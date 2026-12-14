@@ -46,6 +46,8 @@
   und Sound pro Video variieren. Neueste Varianten: `presets/hex_battle.json`, `presets/circle_coral_mint.json`, `presets/xmas_octagon.json` (Achtecke + Schnee + Jingle Bells),
   `presets/circle_rush.json` (nur Kreise, Anfang schnell → Ende spannend via `director.interval_ramp`).
   Ende „sped up“: `audio.winner_speed` (1.3 = Gewinner-Sound schneller + höher).
+  **Neue Sounds (2026-12-14)**: `presets/rings_battle_sunset_kalimba.json` – Kalimba-Bounce (`bounce_voice: kalimba`),
+  Kristall-Klirren beim Ringbruch (`break_sound: crystal`), Kalimba-Fanfare (`winner_sound: fanfare`), Menuett in G; alles synthetisiert.
 - **Format 3 – 15-s-Satisfying-Tests** (2026-12-05): `render_satisfying.py` + `butterfly/satisfy/`
   (precision = Kachel-Sortiernetz, galton = Galton-Brett-Physik, marbling = Ebru-Marmorierung),
   exakt 900 Frames, nahtloser Loop; Auswertung `docs/SATISFYING_TESTS.md`.
